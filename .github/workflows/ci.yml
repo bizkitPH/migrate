@@ -22,3 +22,23 @@ jobs:
         with:
           name: migrate-release
           path: release/
+      - name: Include the release license notices on the website
+        run: unzip -q release/migrate-*-web.zip 'LICENSE*.txt' 'NOTICE.txt' -d packages/web/dist
+      - uses: actions/upload-pages-artifact@v5
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.repository == 'bizkitPH/migrate'
+        with:
+          path: packages/web/dist
+  deploy:
+    needs: [regression, verify]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.repository == 'bizkitPH/migrate'
+    runs-on: ubuntu-latest
+    concurrency: github-pages
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

@@ -111,11 +111,13 @@ Then open <http://127.0.0.1:4173/>. You need Node 24. The browser app, VS Code e
 
 ## Contributing
 
-Bug reports with a small made-up file are the most useful thing you can send. [Open an issue](https://github.com/bizkitPH/migrate/issues/new/choose), or fork the repository and send a pull request. Run `npm run verify` first. It checks the code and builds every release file.
+Found a bug? [Open an issue](https://github.com/bizkitPH/migrate/issues/new/choose) with a small, made-up file that reproduces it.
+
+To contribute code, [fork Migrate](https://github.com/bizkitPH/migrate/fork), create a branch in your fork, and open a pull request against `main`. Run `npm run verify` first. It checks the code and builds every release file.
 
 To report a security problem, use [private reporting](https://github.com/bizkitPH/migrate/security/advisories/new).
 
-If Migrate saved your data, a star helps other people find it.
+If Migrate saved your data, [give it a star on GitHub](https://github.com/bizkitPH/migrate) to help other developers find it.
 
 ## License
 
