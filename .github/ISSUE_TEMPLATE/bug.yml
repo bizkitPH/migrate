@@ -1,0 +1,38 @@
+name: Something went wrong
+description: A repair, conversion or check gave the wrong result
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Please use made-up data. Issues are public, so never paste real customer records.
+  - type: textarea
+    id: input
+    attributes:
+      label: A small file that shows the problem
+      description: A few rows are enough. Paste the CSV or JSON, or attach a .repro.json file.
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected, and what you got
+    validations:
+      required: true
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where it happened
+      options:
+        - Live version in the browser
+        - Single HTML file
+        - VS Code extension
+        - Command line
+        - Exported converter
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version and browser or system
+      placeholder: 1.4.1, Chrome on Windows 11

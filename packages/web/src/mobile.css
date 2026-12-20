@@ -1,0 +1,471 @@
+/* Phones and tablets. Loaded last so it can adapt every component above it. */
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+body {
+  padding-left: env(safe-area-inset-left);
+  padding-right: env(safe-area-inset-right);
+  padding-top: env(safe-area-inset-top);
+}
+button,
+a,
+label,
+select,
+summary {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.scroll,
+.caseList,
+.helpPane article {
+  overscroll-behavior-x: contain;
+}
+
+/* Fingers need larger targets than a mouse. 16px inputs stop iOS from zooming in on focus. */
+@media (pointer: coarse) {
+  input:not([type='checkbox']):not([type='file']),
+  select,
+  textarea,
+  .map select,
+  input.target {
+    font-size: 16px !important;
+  }
+  input:not([type='checkbox']):not([type='file']),
+  select,
+  .search input[type='search']:not([list]),
+  .helpLayout aside select {
+    height: 44px !important;
+  }
+  .primary,
+  .secondary,
+  .compact,
+  .tabs button,
+  .toggle button,
+  .previewTools button,
+  .headerHelp,
+  .menu button,
+  .menu label,
+  .downloadHelp,
+  .helpTopics button,
+  .actions button,
+  .maker,
+  .helpLink,
+  summary,
+  nav button,
+  .toast {
+    min-height: 44px;
+  }
+  .mouse {
+    display: none;
+  }
+  .touch {
+    display: inline;
+  }
+  .icon,
+  .view button,
+  .pager button,
+  .addRule,
+  .pill {
+    min-width: 44px;
+    min-height: 44px;
+  }
+  .search button {
+    right: 0;
+  }
+  summary {
+    line-height: 44px;
+  }
+  .previewTools {
+    gap: 12px;
+  }
+  .ruleList .pill svg:last-child {
+    width: 15px;
+  }
+  input[type='checkbox'] {
+    width: 22px;
+    height: 22px;
+  }
+  .choice,
+  .strict {
+    min-height: 44px;
+  }
+  /* Grow the tap area of text links without spreading the lines around them. */
+  .helpLink {
+    padding-block: 12px;
+    margin-block: -12px;
+  }
+}
+
+@media (max-width: 650px) {
+  :root {
+    --tabbar: 62px;
+  }
+  body {
+    padding-bottom: calc(var(--tabbar) + env(safe-area-inset-bottom));
+  }
+  main {
+    min-height: calc(100dvh - 60px - var(--tabbar) - env(safe-area-inset-bottom));
+  }
+  header .shell {
+    padding-top: 12px;
+    justify-content: space-between;
+  }
+  /* Sections become a tab bar within reach of the thumb. */
+  nav {
+    --p: 0px;
+    position: fixed;
+    z-index: 20;
+    inset: auto 0 0;
+    width: auto;
+    height: auto;
+    margin: 0;
+    gap: 8px;
+    overflow: visible;
+    padding: 5px max(10px, env(safe-area-inset-right)) calc(5px + env(safe-area-inset-bottom))
+      max(10px, env(safe-area-inset-left));
+    border-top: 4px solid var(--lip);
+  }
+  nav button {
+    position: relative;
+    flex: 1 1 0;
+    flex-direction: column;
+    gap: 2px;
+    height: 48px;
+    padding: 0;
+    font-size: 16px;
+  }
+  nav button svg {
+    display: block;
+    width: 19px;
+    height: 19px;
+  }
+  nav .count {
+    position: absolute;
+    top: 4px;
+    left: calc(50% + 14px);
+    font-family: 'Inter Variable', sans-serif;
+    font-size: 11px;
+    line-height: 14px;
+    padding: 0 4px;
+  }
+  .toast {
+    bottom: calc(var(--tabbar) + env(safe-area-inset-bottom) + 18px);
+    width: max-content;
+  }
+
+  /* Dialogs rise from the bottom edge as sheets. */
+  dialog,
+  dialog.help {
+    width: 100%;
+    max-width: 100%;
+    max-height: min(92dvh, calc(100dvh - env(safe-area-inset-top) - 20px));
+    margin: auto 0 0;
+    padding-bottom: env(safe-area-inset-bottom);
+    overscroll-behavior: contain;
+    animation: rise 0.18s steps(5);
+    box-shadow:
+      0 -4px 0 -0px var(--paper),
+      0 -12px 0 -4px var(--paper);
+  }
+  dialog.help {
+    overflow: hidden;
+  }
+  .helpLayout {
+    height: min(680px, calc(92dvh - 76px - env(safe-area-inset-bottom)));
+  }
+  .actions {
+    justify-content: stretch;
+  }
+  .actions button {
+    flex: 1 1 auto;
+  }
+  .dialogBody textarea {
+    height: 120px;
+  }
+  .importSettings {
+    flex-wrap: wrap;
+  }
+
+  /* Workspace */
+  .brand {
+    font-size: 32px;
+  }
+  .scene {
+    top: calc(-70px - env(safe-area-inset-top));
+  }
+  .hero {
+    padding-top: 12px;
+  }
+  .hero h1 {
+    margin-inline: 0;
+    font-size: clamp(42px, 14.4vw, 72px);
+  }
+  .hero > p {
+    font-size: 15px;
+    line-height: 1.45;
+    margin-top: 10px;
+  }
+  .greeting {
+    padding-top: 84px;
+  }
+  .poke .migo {
+    width: 120px;
+    height: 114px;
+  }
+  .formatArt {
+    display: none;
+  }
+  .sun {
+    left: calc(50% - 130px);
+    width: 260px;
+    height: 260px;
+    bottom: calc(-42px + var(--verge));
+  }
+  /* Keep the sky clear behind the introduction. */
+  .cloud.a {
+    display: none;
+  }
+  .hills {
+    bottom: calc(44px + var(--verge));
+  }
+  .cloud.b {
+    top: 262px;
+    left: 2%;
+  }
+  .cloud.c {
+    top: 176px;
+    left: 86%;
+  }
+  .cloud.d {
+    top: 246px;
+    left: 76%;
+  }
+  .startHead h2 {
+    font-size: 29px;
+  }
+  .intro {
+    margin: 18px 8px 28px;
+  }
+  .intro > div:first-child,
+  .intro > .tools {
+    width: 100%;
+  }
+  .intro > .tools {
+    gap: 14px;
+    flex-wrap: nowrap;
+  }
+  .intro > .tools .secondary,
+  .intro > .tools .anchor,
+  .intro > .tools .anchor > .primary {
+    flex: 1 1 auto;
+  }
+  .intro > .tools .anchor > .primary {
+    width: 100%;
+    font-size: 19px;
+  }
+  .intro > .tools .secondary {
+    font-size: 14px;
+    padding: 0 8px;
+  }
+  .intro > .tools .secondary svg {
+    display: none;
+  }
+  .intro > .tools > .icon {
+    position: absolute;
+    top: -6px;
+    right: 0;
+    background: var(--paper);
+  }
+  .intro h1 {
+    padding-right: 48px;
+  }
+  /* Fade out every other block. Removing them would restart their trip out of step. */
+  .lane .n1,
+  .lane .n3 {
+    opacity: 0;
+  }
+  .library .cardHead h2 {
+    font-size: 25px;
+  }
+  /* Long numbers stay on one line; their table scrolls inside the card. */
+  .detail td code {
+    white-space: pre;
+    overflow-wrap: normal;
+  }
+  .intro > .tools > .anchor {
+    margin-left: 0;
+  }
+  .menu {
+    width: min(270px, calc(100vw - 48px));
+  }
+  .tabs {
+    overflow: visible;
+    gap: 4px;
+  }
+  .tabs button {
+    flex: 1 1 auto;
+    font-size: 13px;
+    padding: 0 6px;
+  }
+  .resultHead,
+  .cardHead {
+    gap: 12px;
+  }
+  .cardHead .tools {
+    flex-wrap: wrap;
+  }
+  .cardHead .search,
+  .previewTools .search {
+    flex: 1 1 100%;
+    width: auto;
+    margin: 0;
+  }
+  .map tr {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    gap: 4px 6px;
+    padding: 10px 8px;
+  }
+  .map td:last-child {
+    justify-self: end;
+  }
+  .map select {
+    padding-right: 22px;
+  }
+  .testBar form {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .detail td,
+  .detail th {
+    padding-inline: 9px;
+  }
+  .detail .primary {
+    width: calc(100% - 6px);
+    margin-inline: 3px;
+  }
+  .pager {
+    justify-content: center;
+  }
+  .entry {
+    padding: 0 10px;
+  }
+  .strict span {
+    flex: 1 1 100%;
+  }
+  footer {
+    flex-wrap: wrap;
+  }
+}
+@media (max-width: 350px) {
+  .tabs button svg,
+  .toggle button:not([aria-label]) svg,
+  .brand + nav + .right .local {
+    display: none;
+  }
+  .intro {
+    margin-inline: 4px;
+  }
+  .intro h1 {
+    font-size: 32px;
+  }
+  .intro > .tools {
+    gap: 10px;
+  }
+  .intro > .tools .secondary,
+  .intro > .tools .anchor > .primary {
+    padding: 0 5px;
+  }
+  .startHead h2 {
+    font-size: 25px;
+  }
+  .abilities {
+    gap: 16px;
+  }
+  .abilities button {
+    padding: 8px;
+  }
+}
+/* Three tabs, the sound switch and Help share one row. Drop the least useful parts first. */
+@media (max-width: 960px) {
+  header .right {
+    gap: 14px;
+  }
+  .local {
+    display: none;
+  }
+}
+@media (min-width: 651px) and (max-width: 800px) {
+  nav button svg {
+    display: none;
+  }
+}
+@media (min-width: 651px) and (max-width: 740px) {
+  nav button {
+    padding-inline: 8px;
+    font-size: 16px;
+  }
+  header .right {
+    gap: 12px;
+  }
+}
+/* Tablets: keep the toolbar beside the title and the whole mapping table in view. */
+@media (min-width: 651px) and (max-width: 820px) {
+  .intro {
+    flex-wrap: nowrap;
+  }
+  .intro > .tools {
+    flex: none;
+    gap: 12px;
+  }
+  .intro h1 {
+    font-size: 38px;
+  }
+  /* The counts may wrap below the formats, where a divider would point at nothing. */
+  .metadata i {
+    display: none;
+  }
+  .map {
+    min-width: 690px;
+  }
+}
+/* A phone on its side: keep the import cards in view. */
+@media (max-height: 480px) and (min-width: 651px) {
+  header .shell {
+    height: 60px;
+  }
+  .scene {
+    top: calc(-60px - env(safe-area-inset-top));
+  }
+  .hero {
+    padding-top: 6px;
+  }
+  .greeting {
+    padding-top: 58px;
+  }
+  .poke .migo {
+    width: 120px;
+    height: 114px;
+  }
+  .cloud {
+    display: none;
+  }
+  .sun {
+    left: calc(50% - 115px);
+    width: 230px;
+    height: 230px;
+    bottom: calc(-40px + var(--verge));
+  }
+  dialog,
+  dialog.help {
+    max-height: calc(100dvh - 28px);
+  }
+  .helpLayout {
+    height: calc(100dvh - 110px);
+  }
+}
+@keyframes rise {
+  from {
+    transform: translateY(60px);
+  }
+}

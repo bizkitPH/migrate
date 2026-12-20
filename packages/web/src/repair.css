@@ -1,0 +1,283 @@
+dialog.repair {
+  width: min(650px, 94%);
+}
+.repairMeta,
+.repairGroup label,
+.repairStatus,
+.repairOpen {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.migoFix {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin: 12px 0 18px;
+  background: var(--wash);
+  border: 1px solid var(--line);
+  padding: 4px 12px 10px;
+}
+.migoFix .migo {
+  flex: none;
+  width: 56px;
+  height: 54px;
+  margin-top: 6px;
+}
+.migoFix > div {
+  flex: 1;
+  min-width: 0;
+}
+.migoFix label {
+  display: flex;
+  gap: 9px;
+  min-height: 40px;
+  align-items: center;
+  cursor: pointer;
+  font-weight: 620;
+}
+.migoSample {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.4;
+  min-height: 22px;
+}
+.migoSample code {
+  font: 13px/1.4 var(--mono);
+  padding: 2px 5px;
+  color: var(--red-deep);
+  background: var(--bad);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: pre;
+}
+.migoSample code:last-child {
+  color: var(--green-deep);
+  background: var(--good);
+}
+.migoSample svg {
+  flex: none;
+}
+.migoTool .wrench {
+  transform-origin: 36px 24px;
+  transform: rotate(12deg);
+}
+.migoTool .spark {
+  opacity: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .working .migoTool .wrench {
+    animation: tighten 0.5s steps(4) infinite alternate;
+  }
+  .happy .migoTool .wrench {
+    animation: tighten 0.42s steps(4) 2 alternate;
+  }
+  .happy .migoTool .spark {
+    animation: glint 0.42s steps(3) 2;
+  }
+  .migoSample code:last-child {
+    animation: revealFix 0.3s steps(4);
+  }
+}
+@keyframes tighten {
+  from {
+    transform: rotate(-6deg);
+  }
+  to {
+    transform: rotate(38deg);
+  }
+}
+@keyframes glint {
+  0% {
+    opacity: 0;
+    transform: translateY(3px);
+  }
+  45% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+@keyframes revealFix {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+main section.guideBar.withRepairs {
+  flex-wrap: wrap;
+  row-gap: 0;
+  padding-bottom: 4px;
+}
+.guideBar.withRepairs > .migo {
+  margin-right: 6px;
+}
+.migoTools {
+  flex: 1 0 100%;
+  display: flex;
+  gap: 0 20px;
+  padding-left: 106px;
+  flex-wrap: wrap;
+}
+.migoTools button {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  color: var(--ink);
+  font-size: 13px;
+  min-height: 44px;
+}
+.guideBar.worried .migoTools button,
+.guideBar.happy .migoTools button {
+  color: var(--paper);
+}
+.guideBar .migoTools button:focus-visible {
+  outline-color: currentColor;
+}
+.repairGroup h3 {
+  font-size: 15px;
+  margin: 14px;
+}
+.repairGroup p {
+  margin: 10px 14px;
+}
+@media (max-width: 720px) {
+  .migoTools {
+    padding: 0 2px;
+    gap: 0 16px;
+  }
+  .migoFix {
+    padding: 4px 8px 10px;
+    gap: 12px;
+  }
+  .migoFix label {
+    min-height: 44px;
+  }
+  .migoFix .migo {
+    width: 46px;
+    height: 44px;
+  }
+}
+.repairMeta,
+.repairOpen {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  margin: 12px 0;
+}
+.repairMeta b {
+  min-width: 0;
+  color: var(--muted);
+  font-family: var(--mono);
+}
+.repairOpen .secondary {
+  width: 100%;
+  min-height: 44px;
+}
+.repairOpen button {
+  min-height: 44px;
+}
+.repairStatus {
+  padding: 14px 16px;
+  margin: 14px 0;
+  line-height: 1.5;
+  background: var(--info);
+  color: var(--blue-deep);
+}
+.repairStatus strong {
+  display: block;
+}
+.repairStatus.valid {
+  background: var(--good);
+  color: var(--green-deep);
+}
+.repairStatus.blocked {
+  background: var(--warn);
+  color: var(--brown);
+}
+.repairStatus svg {
+  flex: none;
+}
+.repairGroup {
+  border: 1px solid var(--line);
+  margin-top: 12px;
+}
+.repairGroup label {
+  cursor: pointer;
+  padding: 11px 14px;
+  line-height: 1.45;
+  min-height: 46px;
+  background: var(--wash);
+}
+.repairGroup label span {
+  margin-left: auto;
+  font-family: var(--mono);
+}
+.repair details {
+  padding: 0;
+}
+.repair summary {
+  padding: 12px 14px;
+  color: var(--blue-deep);
+  font-weight: 550;
+}
+.repairDiff {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 16px minmax(0, 1fr);
+  align-items: center;
+  gap: 6px 10px;
+  padding: 0 14px 12px;
+}
+.repairDiff small {
+  grid-column: 1/-1;
+}
+.repairDiff code,
+.repairPreview pre {
+  padding: 8px 10px;
+  color: var(--red-deep);
+  background: var(--bad);
+  font: 13px/1.45 var(--mono);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.repairDiff code:last-child {
+  background: var(--good);
+  color: var(--green-deep);
+}
+.repairPreview pre {
+  color: var(--text);
+  background: var(--wash);
+  max-height: 200px;
+  overflow: auto;
+}
+.repair .actions {
+  flex-wrap: wrap;
+  gap: 14px;
+}
+.repair .actions button:first-child {
+  margin-right: auto;
+}
+@media (max-width: 650px) {
+  dialog.repair {
+    width: 100%;
+  }
+  .repair .actions button {
+    min-height: 44px;
+  }
+  .repair .actions button:first-child {
+    order: 3;
+  }
+  .repair .actions button.primary {
+    flex-basis: 100%;
+  }
+  .repair summary,
+  .repairMeta button {
+    min-height: 44px;
+  }
+}

@@ -1,0 +1,88 @@
+{
+  "name": "migrate",
+  "version": "1.4.1",
+  "private": true,
+  "author": "John Syte Tiopes",
+  "license": "MIT",
+  "homepage": "https://bizkitph.github.io/migrate/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/bizkitPH/migrate.git",
+    "directory": "packages/extension"
+  },
+  "bugs": {
+    "url": "https://github.com/bizkitPH/migrate/issues"
+  },
+  "type": "module",
+  "displayName": "Migrate",
+  "publisher": "johnsytetiopes",
+  "icon": "icon.png",
+  "galleryBanner": {
+    "color": "#17171a",
+    "theme": "dark"
+  },
+  "description": "Repair CSV and JSON files, check conversions for lost values and replay regressions.",
+  "engines": {
+    "vscode": "^1.96.0"
+  },
+  "categories": [
+    "Testing",
+    "Other"
+  ],
+  "main": "./dist/extension.cjs",
+  "contributes": {
+    "commands": [
+      {
+        "command": "migrate.repair",
+        "title": "Inspect and Repair",
+        "category": "Migrate"
+      },
+      {
+        "command": "migrate.help",
+        "title": "Help",
+        "category": "Migrate"
+      },
+      {
+        "command": "migrate.preview",
+        "title": "Preview Conversion",
+        "category": "Migrate"
+      },
+      {
+        "command": "migrate.roundTrip",
+        "title": "Run Round Trip",
+        "category": "Migrate"
+      },
+      {
+        "command": "migrate.stress",
+        "title": "Stress Test Mapping",
+        "category": "Migrate"
+      },
+      {
+        "command": "migrate.replay",
+        "title": "Replay Regression Case",
+        "category": "Migrate"
+      }
+    ],
+    "jsonValidation": [
+      {
+        "fileMatch": "*.mapping.json",
+        "url": "./schemas/mapping.v1.json"
+      },
+      {
+        "fileMatch": "*.repro.json",
+        "url": "./schemas/repro.v1.json"
+      },
+      {
+        "fileMatch": "*.report.json",
+        "url": "./schemas/report.v1.json"
+      }
+    ]
+  },
+  "keywords": [
+    "csv",
+    "json",
+    "tsv",
+    "jsonl",
+    "convert"
+  ]
+}

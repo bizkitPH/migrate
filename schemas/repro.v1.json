@@ -1,0 +1,89 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "repro.v1.json",
+  "title": "Migrate repro v1",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "version": {
+      "const": 1
+    },
+    "mapping": {
+      "$ref": "mapping.v1.json"
+    },
+    "seed": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 4294967295
+    },
+    "scenario": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "fixture": {
+      "type": "array",
+      "items": {
+        "oneOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "missing": {
+                "const": true
+              }
+            },
+            "required": [
+              "missing"
+            ]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "value": {}
+            },
+            "required": [
+              "value"
+            ]
+          }
+        ]
+      },
+      "minItems": 1,
+      "maxItems": 10
+    },
+    "assertion": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "source": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256,
+          "pattern": "\\S"
+        },
+        "rule": {
+          "enum": [
+            "distinct",
+            "preserve",
+            "leadingZeros",
+            "required",
+            "convert"
+          ]
+        }
+      },
+      "required": [
+        "source",
+        "rule"
+      ]
+    }
+  },
+  "required": [
+    "version",
+    "mapping",
+    "seed",
+    "scenario",
+    "fixture",
+    "assertion"
+  ]
+}

@@ -1,0 +1,54 @@
+name: Replay migration cases
+on:
+  workflow_call:
+    inputs:
+      tool_repository:
+        description: Optional Migrate owner/repository for external callers
+        type: string
+        default: ''
+      tool_ref:
+        description: Migrate revision to check out for external callers
+        type: string
+        default: main
+      mapping:
+        description: Mapping path in the caller repository
+        required: true
+        type: string
+      cases:
+        description: Directory with committed .repro.json files
+        required: true
+        type: string
+  workflow_dispatch:
+    inputs:
+      mapping:
+        description: Path to the mapping under test
+        required: true
+        type: string
+      cases:
+        description: Directory containing regression cases for this mapping
+        required: true
+        type: string
+permissions:
+  contents: read
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: actions/checkout@v4
+        if: inputs.tool_repository != ''
+        with:
+          repository: ${{ inputs.tool_repository }}
+          ref: ${{ inputs.tool_ref }}
+          path: .migrate-tools
+          persist-credentials: false
+      - name: Replay committed cases
+        env:
+          MAPPING: ${{ inputs.mapping }}
+          CASES: ${{ inputs.cases }}
+        run: node "${{ inputs.tool_repository != '' && '.migrate-tools' || '.' }}/scripts/replay.mjs"

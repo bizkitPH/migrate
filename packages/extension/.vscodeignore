@@ -1,0 +1,5 @@
+src/**
+.gitignore
+.vscodeignore
+node_modules/**
+**/*.map

@@ -1,0 +1,416 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "report.v1.json",
+  "title": "Migrate report v1",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "version": {
+      "const": 1
+    },
+    "mode": {
+      "enum": [
+        "check",
+        "round-trip",
+        "stress",
+        "replay"
+      ]
+    },
+    "passed": {
+      "type": "boolean"
+    },
+    "rows": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "field": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "line": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "row": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "rule": {
+            "enum": [
+              "distinct",
+              "preserve",
+              "leadingZeros",
+              "required",
+              "convert"
+            ]
+          },
+          "expected": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "relatedRow": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "field",
+          "line",
+          "row",
+          "rule",
+          "expected",
+          "message"
+        ]
+      }
+    },
+    "cells": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "field": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "row": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "line": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "original": {
+            "oneOf": [
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "missing": {
+                    "const": true
+                  }
+                },
+                "required": [
+                  "missing"
+                ]
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "value": {}
+                },
+                "required": [
+                  "value"
+                ]
+              }
+            ]
+          },
+          "converted": {
+            "oneOf": [
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "missing": {
+                    "const": true
+                  }
+                },
+                "required": [
+                  "missing"
+                ]
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "value": {}
+                },
+                "required": [
+                  "value"
+                ]
+              }
+            ]
+          },
+          "restored": {
+            "oneOf": [
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "missing": {
+                    "const": true
+                  }
+                },
+                "required": [
+                  "missing"
+                ]
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "value": {}
+                },
+                "required": [
+                  "value"
+                ]
+              }
+            ]
+          },
+          "status": {
+            "enum": [
+              "preserved",
+              "changed",
+              "missing",
+              "failed"
+            ]
+          }
+        },
+        "required": [
+          "field",
+          "row",
+          "line",
+          "original",
+          "converted",
+          "restored",
+          "status"
+        ]
+      }
+    },
+    "omittedCells": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "converted": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "coverage": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "seed": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 4294967295
+    },
+    "cases": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "scenario": {
+            "type": "string"
+          },
+          "field": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "passed": {
+            "type": "boolean"
+          },
+          "findings": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "field": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "line": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "row": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "rule": {
+                  "enum": [
+                    "distinct",
+                    "preserve",
+                    "leadingZeros",
+                    "required",
+                    "convert"
+                  ]
+                },
+                "expected": {
+                  "type": "string"
+                },
+                "message": {
+                  "type": "string"
+                },
+                "relatedRow": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              },
+              "required": [
+                "field",
+                "line",
+                "row",
+                "rule",
+                "expected",
+                "message"
+              ]
+            }
+          },
+          "cells": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "field": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "row": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "line": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "original": {
+                  "oneOf": [
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "missing": {
+                          "const": true
+                        }
+                      },
+                      "required": [
+                        "missing"
+                      ]
+                    },
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "value": {}
+                      },
+                      "required": [
+                        "value"
+                      ]
+                    }
+                  ]
+                },
+                "converted": {
+                  "oneOf": [
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "missing": {
+                          "const": true
+                        }
+                      },
+                      "required": [
+                        "missing"
+                      ]
+                    },
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "value": {}
+                      },
+                      "required": [
+                        "value"
+                      ]
+                    }
+                  ]
+                },
+                "restored": {
+                  "oneOf": [
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "missing": {
+                          "const": true
+                        }
+                      },
+                      "required": [
+                        "missing"
+                      ]
+                    },
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "value": {}
+                      },
+                      "required": [
+                        "value"
+                      ]
+                    }
+                  ]
+                },
+                "status": {
+                  "enum": [
+                    "preserved",
+                    "changed",
+                    "missing",
+                    "failed"
+                  ]
+                }
+              },
+              "required": [
+                "field",
+                "row",
+                "line",
+                "original",
+                "converted",
+                "restored",
+                "status"
+              ]
+            }
+          },
+          "repro": {
+            "$ref": "repro.v1.json"
+          }
+        },
+        "required": [
+          "scenario",
+          "field",
+          "passed",
+          "findings",
+          "cells"
+        ]
+      }
+    }
+  },
+  "required": [
+    "version",
+    "mode",
+    "passed",
+    "rows",
+    "findings",
+    "cells",
+    "converted",
+    "coverage",
+    "cases"
+  ]
+}

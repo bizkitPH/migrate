@@ -1,0 +1,54 @@
+{
+  "name": "migrate-workspace",
+  "version": "1.4.1",
+  "private": true,
+  "author": "John Syte Tiopes",
+  "license": "MIT",
+  "homepage": "https://bizkitph.github.io/migrate/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/bizkitPH/migrate.git"
+  },
+  "bugs": {
+    "url": "https://github.com/bizkitPH/migrate/issues"
+  },
+  "type": "module",
+  "workspaces": [
+    "packages/*"
+  ],
+  "engines": {
+    "node": ">=24.0.0"
+  },
+  "scripts": {
+    "dev": "vite packages/web",
+    "start": "node scripts/serve.mjs",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "build": "npm run build:tools && npm run build:web",
+    "build:web": "vite build packages/web",
+    "build:tools": "node scripts/build.mjs",
+    "package": "node scripts/package.mjs",
+    "verify": "npm run check:credit && npm run lint && npm run typecheck && npm run build && npm run package",
+    "check:credit": "node scripts/check-credit.mjs"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.1",
+    "@playwright/test": "^1.57.0",
+    "@types/node": "^24.10.0",
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "@types/vscode": "1.96.0",
+    "@vscode/vsce": "^4.1.1",
+    "esbuild": "^0.28.1",
+    "eslint": "^9.39.1",
+    "prettier": "^3.9.10",
+    "typescript": "~5.9.3",
+    "typescript-eslint": "^8.76.0",
+    "vite": "^7.3.0"
+  },
+  "overrides": {
+    "@vscode/vsce": {
+      "minimatch": "^11.0.8"
+    }
+  }
+}

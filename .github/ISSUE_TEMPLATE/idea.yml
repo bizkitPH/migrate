@@ -1,0 +1,15 @@
+name: Suggest an idea
+description: A repair, format or check that Migrate should have
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What are you trying to do?
+      description: Describe the file and what happens to it today. A short made-up example helps.
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: What should Migrate do?

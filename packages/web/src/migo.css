@@ -1,0 +1,1258 @@
+/* Pixel system. Box shadows step the corners, so frames never clip focus rings or menus. */
+:root {
+  --lip: var(--shade);
+  --display: 'Jersey 25', 'Inter Variable', sans-serif;
+}
+body {
+  overflow-x: clip;
+  background: var(--ground);
+}
+h1,
+h2,
+.brand,
+.rename,
+.primary,
+nav button,
+.helpPane h3,
+.noTopic h3 {
+  font-family: var(--display);
+  font-weight: 400;
+}
+h2 {
+  font-size: 25px;
+  line-height: 1;
+}
+.dialogBody h2 {
+  font-size: 30px;
+}
+svg.lucide {
+  stroke-linecap: square;
+  stroke-linejoin: miter;
+  stroke-width: 2.1;
+}
+svg.pixel {
+  shape-rendering: crispEdges;
+  overflow: visible;
+}
+:focus-visible {
+  outline-offset: 5px;
+}
+
+/* Frames */
+main section:not(.abilities) {
+  --edge: var(--paper);
+  background: var(--edge);
+  border: 0;
+  margin-inline: 8px;
+  box-shadow:
+    0 -4px var(--edge),
+    0 4px var(--edge),
+    -4px 0 var(--edge),
+    4px 0 var(--edge),
+    0 -12px 0 -4px var(--edge),
+    0 12px 0 -4px var(--edge),
+    -12px 0 0 -4px var(--edge),
+    12px 0 0 -4px var(--edge),
+    0 18px 0 -4px var(--lip);
+}
+.primary,
+.secondary,
+.headerHelp,
+.toggle,
+nav,
+.menu,
+dialog,
+.bubble,
+.toast,
+.saved,
+.choice,
+.warning,
+.entry > .icon,
+.pill,
+.addRule,
+.status,
+.count,
+.helpTip,
+.previewTools button,
+.pager button,
+.headingIcon,
+h3 code,
+.helpPane code {
+  --p: 3px;
+  --edge: var(--paper);
+  border: 0;
+  background: var(--edge);
+  box-shadow:
+    0 calc(-1 * var(--p)) var(--edge),
+    0 var(--p) var(--edge),
+    calc(-1 * var(--p)) 0 var(--edge),
+    var(--p) 0 var(--edge);
+}
+.pill,
+.addRule,
+.status,
+.count,
+.headingIcon,
+.previewTools button,
+.pager button,
+h3 code,
+.helpPane code {
+  --p: 2px;
+}
+
+/* Buttons press down like keys */
+.primary,
+.secondary {
+  --key: var(--lip);
+  height: 36px;
+  padding: 0 15px;
+  box-shadow:
+    0 -3px var(--edge),
+    0 3px var(--edge),
+    -3px 0 var(--edge),
+    3px 0 var(--edge),
+    0 7px var(--key);
+}
+.primary {
+  --edge: var(--black);
+  --key: #8a8a94;
+  color: var(--paper);
+  font-size: 20px;
+  letter-spacing: 0.2px;
+}
+
+main .secondary,
+dialog .secondary {
+  --edge: var(--grey);
+}
+/* The first step is red and the last one, Export, is yellow. */
+.landingDrop .primary {
+  --edge: var(--red);
+  --key: var(--red-deep);
+}
+.intro .anchor > .primary {
+  --edge: var(--yellow);
+  --key: var(--yellow-deep);
+  color: var(--black);
+}
+.primary:not(:disabled):active,
+.secondary:not(:disabled):active {
+  transform: translateY(4px);
+  --key: transparent;
+}
+.compact {
+  height: 30px;
+  padding: 0 11px;
+}
+.primary.compact {
+  font-size: 18px;
+}
+.actions {
+  align-items: center;
+  padding-bottom: 7px;
+  gap: 20px;
+}
+.intro > .tools {
+  gap: 18px;
+}
+@media (min-width: 821px) {
+  .intro > .tools {
+    flex: none;
+  }
+}
+
+/* Header */
+header {
+  background: none;
+  border: 0;
+}
+header .shell {
+  height: 84px;
+  gap: 28px;
+}
+.brand {
+  font-size: 36px;
+  gap: 11px;
+}
+.brand img {
+  image-rendering: pixelated;
+}
+nav {
+  --p: 4px;
+  --edge: var(--paper);
+  align-self: center;
+  gap: 4px;
+}
+nav button {
+  height: 34px;
+  padding: 0 14px;
+  font-size: 20px;
+}
+nav button.current {
+  background: var(--red);
+  color: var(--paper);
+}
+
+nav .count {
+  --edge: var(--black);
+  color: var(--paper);
+}
+.headerHelp {
+  height: 32px;
+  padding: 0 12px;
+}
+
+.intro .csv {
+  color: var(--green-deep);
+}
+.intro .json {
+  color: var(--blue);
+}
+.intro .unsaved {
+  color: var(--red-deep) !important;
+}
+.intro > .tools .secondary {
+  --edge: var(--paper);
+}
+
+/* Hero */
+.start {
+  padding-top: 0;
+  position: relative;
+}
+header {
+  position: relative;
+  z-index: 3;
+}
+.hero {
+  position: relative;
+  text-align: center;
+  padding: 26px 0 28px;
+}
+.hero h1 {
+  display: block;
+  margin: 0;
+  font-size: clamp(56px, 5.7vw, 88px);
+  line-height: 0.88;
+  color: var(--ink);
+}
+.hero > p {
+  font-size: 17px;
+  font-weight: 500;
+  color: var(--text);
+  margin: 12px 0 0;
+}
+@media (min-width: 1180px) {
+  .hero h1 {
+    white-space: nowrap;
+    margin-inline: -60px;
+  }
+  .hero h1 br {
+    display: none;
+  }
+}
+/* The scene runs edge to edge behind the header. Migo and the files share the road below it. */
+.scene {
+  position: absolute;
+  z-index: -1;
+  --verge: 52px;
+  inset: -84px calc(50% - 50vw) calc(-1 * var(--verge));
+  overflow: hidden;
+  background: linear-gradient(#bfe5ff 0 45%, #cdebff 45% 62%, #dcf2ff 62% 76%, #ebf8ff 76%);
+}
+.scene svg {
+  position: absolute;
+}
+.sun {
+  left: calc(50% - 160px);
+  bottom: calc(-54px + var(--verge));
+  width: 320px;
+  height: 320px;
+  fill: var(--yellow);
+}
+.halo {
+  fill: #ffe894;
+}
+.hills {
+  left: 50%;
+  bottom: calc(60px + var(--verge));
+  width: max(1920px, 100%);
+  height: auto;
+  transform: translateX(-50%);
+}
+.far {
+  fill: #9bd8a0;
+}
+.near {
+  fill: #55bd5c;
+}
+.earth {
+  position: absolute;
+  inset: auto 0 var(--verge);
+  height: 72px;
+  border-top: 8px solid #2f9a48;
+  background:
+    repeating-linear-gradient(90deg, var(--paper) 0 24px, transparent 24px 56px) 0 46px / 100% 4px
+      no-repeat,
+    linear-gradient(#55555f 0 4px, #3d3d45 4px 60px, #55555f 60px);
+}
+.verge {
+  left: 50%;
+  bottom: 0;
+  width: max(1920px, 100%);
+  height: var(--verge);
+  transform: translateX(-50%);
+  background: var(--ground);
+  fill: #dff2e0;
+}
+.verge path:nth-child(2) {
+  fill: #9bd8a0;
+}
+.verge path:last-child {
+  fill: #55bd5c;
+}
+.cloud {
+  fill: var(--paper);
+  width: 128px;
+  height: 48px;
+  animation: drift 90s steps(360) infinite;
+}
+.cloud .shadow {
+  fill: #d9ecf8;
+}
+.cloud.a {
+  top: 196px;
+  left: 3%;
+}
+.cloud.b {
+  top: 240px;
+  left: 21%;
+  width: 96px;
+  height: 36px;
+  animation-delay: -20s;
+}
+.cloud.c {
+  top: 196px;
+  left: 85%;
+  width: 96px;
+  height: 36px;
+  animation-delay: -40s;
+}
+.cloud.d {
+  top: 232px;
+  left: 68%;
+  animation-delay: -60s;
+}
+main {
+  display: flow-root;
+  min-height: calc(100dvh - 84px);
+  position: relative;
+  isolation: isolate;
+}
+@keyframes drift {
+  50% {
+    transform: translateX(120px);
+  }
+}
+.greeting {
+  position: relative;
+  padding-top: 98px;
+}
+.poke {
+  position: relative;
+  display: inline-block;
+  line-height: 0;
+  padding: 0 12px;
+}
+.poke .migo {
+  width: 160px;
+  height: 152px;
+}
+.bubble {
+  position: absolute;
+  z-index: 2;
+  top: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: min(430px, 88%);
+  margin: 0;
+  padding: 7px 14px;
+  font-size: 14px;
+  line-height: 1.45;
+  font-weight: 560;
+  color: var(--ink);
+}
+.bubble::after {
+  content: '';
+  position: absolute;
+  left: calc(50% - 8px);
+  bottom: -7px;
+  width: 16px;
+  height: 4px;
+  background: var(--paper);
+}
+.bubble::before {
+  content: '';
+  position: absolute;
+  left: calc(50% - 4px);
+  bottom: -11px;
+  width: 8px;
+  height: 4px;
+  background: var(--paper);
+}
+.lane {
+  position: absolute;
+  inset: auto calc(50% - 50vw) 0;
+  height: 60px;
+  overflow: hidden;
+}
+.cargo {
+  position: absolute;
+  left: -48px;
+  bottom: 2px;
+  width: 48px;
+  height: 48px;
+  animation: travel 16s linear infinite;
+}
+.cargo svg {
+  position: absolute;
+  inset: 0;
+  width: 48px;
+  height: 48px;
+  animation: hop 0.8s steps(2, jump-none) infinite alternate;
+}
+/* Behind Migo each block turns from a table into an object. */
+.cargo svg:first-child {
+  animation:
+    hop 0.8s steps(2, jump-none) infinite alternate,
+    depart 16s step-end infinite;
+}
+.cargo svg:last-child {
+  animation:
+    hop 0.8s steps(2, jump-none) infinite alternate,
+    arrive 16s step-end infinite;
+}
+/* Offset by two seconds so no block starts out hidden behind Migo. */
+.n0,
+.n0 svg {
+  animation-delay: -2s !important;
+}
+.n1,
+.n1 svg {
+  animation-delay: -6s !important;
+}
+.n2,
+.n2 svg {
+  animation-delay: -10s !important;
+}
+.n3,
+.n3 svg {
+  animation-delay: -14s !important;
+}
+@keyframes travel {
+  to {
+    left: 100%;
+  }
+}
+@keyframes hop {
+  to {
+    transform: translateY(-6px);
+  }
+}
+@keyframes depart {
+  50% {
+    visibility: hidden;
+  }
+}
+@keyframes arrive {
+  0% {
+    visibility: hidden;
+  }
+  50% {
+    visibility: visible;
+  }
+}
+
+/* Migo */
+.migo {
+  width: 80px;
+  height: 76px;
+}
+.migo .upper {
+  animation: breathe 1.5s steps(2, jump-none) infinite alternate;
+}
+.migo .blink {
+  visibility: hidden;
+  animation: blink 4.6s step-end infinite;
+}
+.migo .sight {
+  animation: wink 4.6s step-end infinite;
+}
+.migo .arms {
+  animation: breathe 1.5s 0.35s steps(2, jump-none) infinite alternate;
+}
+.migo.working .pupils {
+  animation: scan 1.2s steps(3, jump-none) infinite alternate;
+}
+.migo.cheer .arms {
+  animation: wave 0.28s steps(2, jump-none) infinite alternate;
+}
+.migo.worried .upper {
+  animation: fret 0.5s steps(2, jump-none) 5 alternate;
+}
+.migo .zzz {
+  animation: doze 2.4s steps(4) infinite;
+}
+
+@media (hover: hover) {
+  .poke:hover .upper {
+    animation-duration: 0.5s;
+  }
+}
+.jumping .migo {
+  animation: jump 0.55s steps(7) 2;
+}
+@keyframes breathe {
+  to {
+    transform: translateY(1px);
+  }
+}
+@keyframes blink {
+  94% {
+    visibility: visible;
+  }
+}
+@keyframes wink {
+  94% {
+    visibility: hidden;
+  }
+}
+@keyframes scan {
+  from {
+    transform: translateX(-1px);
+  }
+  to {
+    transform: translateX(1px);
+  }
+}
+@keyframes wave {
+  to {
+    transform: translateY(-2px);
+  }
+}
+@keyframes fret {
+  to {
+    transform: translateX(1px);
+  }
+}
+@keyframes doze {
+  from {
+    transform: translateY(2px);
+  }
+  to {
+    transform: translate(2px, -4px);
+    opacity: 0;
+  }
+}
+@keyframes jump {
+  50% {
+    transform: translateY(-16px);
+  }
+}
+
+/* Workspace */
+.start {
+  isolation: isolate;
+}
+.startHead {
+  position: relative;
+  margin: 66px 8px 26px;
+}
+.startHead h2 {
+  font-size: 34px;
+}
+.startHead .helpLink {
+  font-size: 14px;
+}
+.startGrid {
+  gap: 34px;
+}
+.startGrid section {
+  min-height: 300px;
+}
+.uploadCard {
+  padding: 6px;
+}
+.landingDrop {
+  --dash: #a3a3ad;
+  border: 0;
+  background:
+    repeating-linear-gradient(90deg, var(--dash) 0 12px, transparent 12px 24px) 0 0 / 100% 3px no-repeat,
+    repeating-linear-gradient(90deg, var(--dash) 0 12px, transparent 12px 24px) 0 100% / 100% 3px
+      no-repeat,
+    repeating-linear-gradient(0deg, var(--dash) 0 12px, transparent 12px 24px) 0 0 / 3px 100% no-repeat,
+    repeating-linear-gradient(0deg, var(--dash) 0 12px, transparent 12px 24px) 100% 0 / 3px 100%
+      no-repeat,
+    var(--wash);
+}
+.landingDrop.dragging {
+  --dash: var(--black);
+  background-color: var(--tint);
+}
+.landingDrop h2 {
+  font-size: 32px;
+}
+.landingDrop .browse {
+  overflow: visible;
+}
+.landingDrop small {
+  margin-top: 18px;
+}
+.formatArt {
+  color: var(--black);
+}
+.formatArt svg.pixel {
+  width: 48px;
+  height: 48px;
+}
+.library {
+  margin-top: 50px;
+}
+.blankProjects .migo {
+  width: 80px;
+  height: 76px;
+  flex: none;
+}
+.blankProjects {
+  padding: 18px 24px;
+  gap: 20px;
+}
+/* Drop the rounded native controls of Safari and draw a stepped arrow instead. */
+textarea,
+select,
+button,
+input:not([type='checkbox']):not([type='file']) {
+  appearance: none;
+  border-radius: 0;
+}
+.importSettings select,
+.helpLayout aside select {
+  --arrow: linear-gradient(var(--ink), var(--ink));
+  padding-right: 34px;
+  background:
+    var(--arrow) right 12px top calc(50% - 2px) / 10px 2px no-repeat,
+    var(--arrow) right 14px top 50% / 6px 2px no-repeat,
+    var(--arrow) right 16px top calc(50% + 2px) / 2px 2px no-repeat,
+    var(--edge) !important;
+}
+/* The same stepped checkbox on every system. */
+input[type='checkbox'] {
+  --edge: var(--paper);
+  --rim: #7c7c86;
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  margin: 2px;
+  border-radius: 0;
+  background: var(--edge);
+  box-shadow:
+    0 -2px var(--rim),
+    0 2px var(--rim),
+    -2px 0 var(--rim),
+    2px 0 var(--rim);
+}
+input[type='checkbox']:checked {
+  --k: linear-gradient(var(--paper), var(--paper));
+  --rim: var(--black);
+  background:
+    var(--k) calc(50% - 6px) calc(50% + 0px) / 2px 4px no-repeat,
+    var(--k) calc(50% - 4px) calc(50% + 2px) / 2px 4px no-repeat,
+    var(--k) calc(50% - 2px) calc(50% + 4px) / 2px 4px no-repeat,
+    var(--k) calc(50% + 0px) calc(50% + 2px) / 2px 4px no-repeat,
+    var(--k) calc(50% + 2px) calc(50% + 0px) / 2px 4px no-repeat,
+    var(--k) calc(50% + 4px) calc(50% - 2px) / 2px 4px no-repeat,
+    var(--k) calc(50% + 6px) calc(50% - 4px) / 2px 4px no-repeat,
+    var(--black);
+}
+input[type='checkbox']:disabled {
+  opacity: 0.5;
+}
+h2:focus {
+  outline: none;
+}
+.touch {
+  display: none;
+}
+textarea,
+input:not([type='checkbox']):not([type='file']):not([list]),
+select {
+  --edge: var(--grey);
+  border: 0;
+  background: var(--edge);
+  box-shadow:
+    0 -2px var(--edge),
+    0 2px var(--edge),
+    -2px 0 var(--edge),
+    2px 0 var(--edge);
+}
+
+input:not([type='checkbox']):focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  outline-offset: 2px;
+}
+.testBar label input,
+.importSettings label input,
+.importSettings label select,
+.pager label input {
+  margin-inline: 8px 3px;
+}
+.about p {
+  text-align: center;
+}
+.pastePanel textarea {
+  background: var(--edge);
+}
+
+/* Each help tile wears one color of the palette. */
+.abilities {
+  background: none;
+  border: 0;
+  box-shadow: none;
+  overflow: visible;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 22px;
+  margin: 44px 8px 22px;
+}
+.abilities button {
+  --face: var(--black);
+  --words: var(--paper);
+  --lip: var(--mist);
+  --edge: var(--face);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-start;
+  gap: 0;
+  height: 176px;
+  padding: 12px;
+  overflow: hidden;
+  text-align: left;
+  white-space: normal;
+  background: var(--edge);
+  color: var(--words);
+  box-shadow:
+    0 -4px var(--edge),
+    0 4px var(--edge),
+    -4px 0 var(--edge),
+    4px 0 var(--edge),
+    0 8px var(--lip);
+}
+.abilities button:nth-child(1) {
+  --face: var(--red);
+  --lip: var(--red-deep);
+}
+.abilities button:nth-child(2) {
+  --face: var(--yellow);
+  --lip: var(--yellow-deep);
+  --words: var(--black);
+}
+.abilities button:nth-child(3) {
+  --face: var(--green-mid);
+  --lip: var(--green-deep);
+}
+.abilities button:nth-child(4) {
+  --face: var(--blue);
+  --lip: var(--blue-deep);
+}
+.abilities button:nth-child(6) {
+  --face: var(--paper);
+  --lip: var(--shade);
+  --words: var(--black);
+}
+
+.abilities b {
+  font: 400 23px/1 var(--display);
+}
+.abilities small {
+  color: inherit;
+  line-height: 1.4;
+}
+.abilities svg {
+  position: absolute;
+  right: 4px;
+  bottom: 0;
+  width: 80px;
+  height: 80px;
+}
+
+@media (hover: hover) {
+  .abilities button:hover svg {
+    animation: hop 0.3s steps(2, jump-none) infinite alternate;
+  }
+}
+
+/* Advice */
+main section.guideBar {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 2px 18px 2px 12px;
+  margin-bottom: 44px;
+  overflow: visible;
+}
+main .guideBar.happy {
+  --edge: var(--green-mid);
+  --lip: var(--green-deep);
+}
+main .guideBar.worried {
+  --edge: var(--red);
+  --lip: var(--red-deep);
+}
+.guideBar .migo {
+  flex: none;
+  margin: -32px 0 4px;
+}
+.guideBar p {
+  margin: 0;
+  flex: 1;
+  font-size: 15px;
+  font-weight: 560;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+main .guideBar .secondary {
+  --edge: var(--paper);
+  --key: var(--lip);
+  color: var(--ink);
+}
+.guideBar.happy p,
+.guideBar.worried p {
+  color: var(--paper);
+}
+.guideBar .secondary:disabled {
+  opacity: 1;
+}
+.intro {
+  position: relative;
+  margin: 22px 8px 34px;
+}
+.intro h1,
+.rename {
+  font-size: 46px;
+  line-height: 1;
+}
+.strict {
+  margin: 30px 8px 26px;
+}
+.warning {
+  --edge: var(--warn);
+  margin: 0 8px 30px;
+  color: var(--brown);
+}
+dialog .warning {
+  margin: 12px 3px;
+}
+
+/* Controls */
+th {
+  background: #eeeef1;
+  color: var(--black);
+}
+.kind.text,
+.source .kind,
+.linkCell {
+  color: var(--black);
+}
+.kind.integer,
+.kind.number {
+  color: var(--blue);
+}
+.caseList button[aria-pressed='true'] {
+  background: var(--tint);
+  box-shadow: inset 4px 0 var(--black);
+}
+.pill {
+  color: var(--iron);
+}
+::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+.helpLayout aside input:not([type='checkbox']):not([type='file']):not([list]),
+.helpLayout aside select {
+  --edge: var(--paper);
+}
+.cardHead .tools,
+.resultHead .tools {
+  gap: 16px;
+}
+.toggle {
+  --edge: var(--grey);
+}
+.toggle button[aria-pressed='true'],
+.view button[aria-pressed='true'] {
+  background: var(--black);
+  color: var(--paper);
+  box-shadow: none;
+}
+.tabs {
+  gap: 10px;
+  align-self: center;
+}
+.tabs button {
+  height: 34px;
+  padding: 0 11px;
+  font-weight: 560;
+}
+.tabs button[aria-pressed='true'] {
+  background: var(--black);
+  color: var(--paper);
+}
+.headingIcon {
+  --edge: var(--black);
+  color: var(--paper);
+}
+.pill {
+  --edge: var(--tint);
+}
+.addRule {
+  --edge: var(--grey);
+  color: var(--iron);
+  background: var(--edge);
+}
+
+.map .ruleList {
+  gap: 10px;
+}
+.status.ok {
+  --edge: var(--good);
+  background: var(--edge);
+  color: var(--green-deep);
+}
+.status.changed {
+  padding: 5px 10px;
+  --edge: var(--warn);
+  background: var(--edge);
+  color: var(--brown);
+}
+.status.bad {
+  --edge: var(--bad);
+  background: var(--edge);
+  color: var(--red-deep);
+}
+.preview .status {
+  background: none;
+  box-shadow: none;
+}
+.previewTools {
+  gap: 14px;
+}
+.previewTools button {
+  --edge: var(--paper);
+}
+.previewTools button[aria-pressed='true'] {
+  --edge: var(--black);
+  background: var(--black);
+  color: var(--paper);
+}
+.pager button {
+  --edge: var(--grey);
+}
+h3 code,
+.helpPane code {
+  --edge: var(--tint);
+}
+.resultHead {
+  border-bottom-color: var(--line);
+}
+.menu {
+  --p: 4px;
+  top: calc(100% + 18px);
+  z-index: 9;
+  box-shadow:
+    0 -4px var(--paper),
+    0 4px var(--paper),
+    -4px 0 var(--paper),
+    4px 0 var(--paper),
+    0 -8px var(--black),
+    0 8px var(--black),
+    -8px 0 var(--black),
+    8px 0 var(--black),
+    0 0 0 4px var(--black);
+}
+dialog {
+  box-shadow:
+    0 -4px var(--paper),
+    0 4px var(--paper),
+    -4px 0 var(--paper),
+    4px 0 var(--paper),
+    0 -12px 0 -4px var(--paper),
+    0 12px 0 -4px var(--paper),
+    -12px 0 0 -4px var(--paper),
+    12px 0 0 -4px var(--paper),
+    0 18px 0 -4px var(--black);
+}
+dialog::backdrop {
+  background: #0b0b0dc7;
+  backdrop-filter: none;
+}
+.dialogBody > .bar h2 svg.migo {
+  width: 40px;
+  height: 38px;
+}
+.choice,
+.saved {
+  --edge: var(--wash);
+  margin: 14px 3px;
+}
+.choice:has(:checked) {
+  --edge: var(--tint);
+  background: var(--edge);
+}
+.drop {
+  border: 3px dashed #a3a3ad;
+  background: var(--wash);
+}
+.toast {
+  --edge: var(--black);
+  background: var(--black);
+}
+
+/* The credit band runs edge to edge and stays at the bottom of short pages. */
+footer {
+  position: sticky;
+  top: 100dvh;
+  margin-top: 44px;
+  padding: 9px 8px;
+  background: var(--black);
+  color: #cfcfd6;
+}
+footer::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0 calc(50% - 50vw);
+  background: var(--black);
+}
+.maker {
+  font: 400 20px var(--display);
+  color: var(--paper);
+}
+footer :focus-visible {
+  outline-color: var(--paper);
+  outline-offset: 2px;
+}
+
+.portrait {
+  display: grid;
+  place-items: center;
+  padding: 6px 0 2px;
+}
+.portrait .migo {
+  width: 160px;
+  height: 152px;
+}
+.about .by {
+  text-align: center;
+  font-size: 14px;
+}
+.about .by b {
+  display: block;
+  font: 400 36px/1.1 var(--display);
+  color: var(--ink);
+}
+
+/* Help */
+.helpPane code {
+  margin-inline: 3px;
+}
+.helpTip {
+  --edge: var(--info);
+  color: var(--blue-deep);
+  margin: 3px;
+}
+.helpTip svg {
+  color: var(--blue);
+}
+.helpTopics button[aria-pressed='true'] {
+  background: var(--black);
+  color: var(--paper);
+}
+.helpPane li:before {
+  background: var(--black);
+  color: var(--paper);
+  font-weight: 700;
+}
+.helpPane h3,
+.noTopic h3 {
+  font-size: 34px;
+}
+.helpFoot {
+  padding-bottom: 20px;
+}
+.noTopic svg.migo {
+  width: 120px;
+  height: 114px;
+}
+
+/* Hover, for every control, in one place. Light controls turn gray, black ones lighten and colored
+   ones deepen. The stepped frame and the fill both follow --edge, so they always match. */
+@media (hover: hover) {
+  button:not(:disabled):hover,
+  .secondary:not(:disabled):hover,
+  .menu button:not(:disabled):hover,
+  .helpLayout button:not(:disabled):hover {
+    --edge: var(--tint);
+    --key: var(--mist);
+    background: var(--edge);
+    color: var(--black);
+  }
+  .primary:not(:disabled):hover,
+  .toast:not(:disabled):hover,
+  :is(.tabs, .toggle, .previewTools, .helpTopics) button[aria-pressed='true']:not(:disabled):hover {
+    --edge: var(--iron);
+    --key: var(--black);
+    color: var(--paper);
+  }
+  nav button.current:not(:disabled):hover,
+  .landingDrop .primary:not(:disabled):hover {
+    --edge: var(--red-deep);
+    --key: var(--black);
+    color: var(--paper);
+  }
+  .intro .anchor > .primary:not(:disabled):hover {
+    --edge: #ffd863;
+    --key: var(--yellow-deep);
+    color: var(--black);
+  }
+  .icon.remove:not(:disabled):hover {
+    --edge: var(--bad);
+    color: var(--red-deep);
+  }
+  /* Text links, the credit and Migo have no box to fill. */
+  button.helpLink:not(:disabled):hover,
+  button.maker:not(:disabled):hover,
+  button.poke:not(:disabled):hover {
+    background: none;
+  }
+  .maker:not(:disabled):hover {
+    color: var(--yellow);
+  }
+  button.helpLink:not(:disabled):hover,
+  summary:hover {
+    color: var(--blue);
+  }
+  /* Help tiles keep their color and step up. */
+  .abilities button:not(:disabled):hover {
+    --edge: var(--face);
+    color: var(--words);
+    transform: translateY(-4px);
+    box-shadow:
+      0 -4px var(--edge),
+      0 4px var(--edge),
+      -4px 0 var(--edge),
+      4px 0 var(--edge),
+      0 12px var(--lip);
+  }
+  textarea:hover,
+  select:hover,
+  input:not([type='checkbox']):not([type='file']):hover {
+    --edge: var(--tint);
+    background-color: var(--edge);
+  }
+  .preview tbody tr:hover {
+    background: var(--wash);
+  }
+}
+
+@media (max-width: 1000px) {
+  .abilities {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (max-width: 820px) {
+  header .shell {
+    gap: 24px;
+  }
+  .intro .anchor > .primary {
+    font-size: 20px;
+  }
+}
+@media (max-width: 650px) {
+  header .shell {
+    height: auto;
+    padding-top: 16px;
+    gap: 14px 0;
+  }
+  .startGrid {
+    gap: 36px;
+  }
+  .abilities {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .intro h1 {
+    font-size: 36px;
+  }
+  .intro > .tools {
+    gap: 14px;
+  }
+  .menu {
+    right: 4px;
+  }
+  main .guideBar {
+    flex-wrap: wrap;
+    gap: 10px 14px;
+    padding: 4px 8px 8px;
+  }
+  .guideBar .migo {
+    align-self: flex-start;
+    margin-top: -18px;
+    width: 60px;
+    height: 57px;
+  }
+  .guideBar p {
+    font-size: 14px;
+    flex: 1 1 60%;
+  }
+  .guideBar .secondary {
+    margin-left: 74px;
+  }
+  .tabs {
+    gap: 2px;
+  }
+  .tabs button {
+    padding: 0 8px;
+  }
+  footer {
+    font-size: 12px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+  .cargo {
+    left: 12%;
+  }
+  .cargo svg:last-child,
+  .cargo.n1,
+  .cargo.n3 {
+    display: none;
+  }
+  .cargo.n2 {
+    left: 82%;
+  }
+  .cargo.n2 svg:first-child {
+    display: none;
+  }
+  .cargo.n2 svg:last-child {
+    display: block;
+  }
+}

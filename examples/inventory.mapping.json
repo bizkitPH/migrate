@@ -1,0 +1,50 @@
+{
+  "version": 1,
+  "from": "csv",
+  "to": "json",
+  "delimiter": ",",
+  "fields": [
+    {
+      "source": "Product Code",
+      "target": "productId",
+      "type": "integer",
+      "reverse": {
+        "target": "Product Code",
+        "type": "text"
+      },
+      "rules": [
+        "distinct"
+      ]
+    },
+    {
+      "source": "Product Name",
+      "target": "productName",
+      "type": "text",
+      "reverse": {
+        "target": "Product Name",
+        "type": "text"
+      },
+      "rules": []
+    },
+    {
+      "source": "Category",
+      "target": "category",
+      "type": "text",
+      "reverse": {
+        "target": "Category",
+        "type": "text"
+      },
+      "rules": []
+    },
+    {
+      "source": "Warehouse",
+      "target": "warehouse",
+      "type": "text",
+      "reverse": {
+        "target": "Warehouse",
+        "type": "text"
+      },
+      "rules": []
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "name": "@migrate/cli",
+  "version": "1.4.1",
+  "private": true,
+  "author": "John Syte Tiopes",
+  "license": "MIT",
+  "homepage": "https://bizkitph.github.io/migrate/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/bizkitPH/migrate.git",
+    "directory": "packages/cli"
+  },
+  "bugs": {
+    "url": "https://github.com/bizkitPH/migrate/issues"
+  },
+  "type": "module",
+  "bin": {
+    "migrate": "dist/migrate.cjs"
+  },
+  "dependencies": {
+    "@migrate/core": "1.4.1"
+  }
+}

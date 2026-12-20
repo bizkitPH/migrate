@@ -1,0 +1,122 @@
+<div align="center">
+
+<img src="packages/web/public/mark.svg" width="96" alt="Migo, a pixel-art file wearing yellow glasses">
+
+# Migrate
+
+**Move your data. Keep every digit.**
+
+Repair broken CSV and JSON, convert between them, and see every value that would change before it does.
+
+[**Try it in your browser**](https://bizkitph.github.io/migrate/) · [Download](https://github.com/bizkitPH/migrate/releases/latest) · [How to use it](docs/how-to-use.md) · [Command line](#from-the-terminal)
+
+[![Build](https://github.com/bizkitPH/migrate/actions/workflows/ci.yml/badge.svg)](https://github.com/bizkitPH/migrate/actions/workflows/ci.yml) [![Latest release](https://img.shields.io/github/v/release/bizkitPH/migrate?color=da1f1e)](https://github.com/bizkitPH/migrate/releases/latest) [![MIT license](https://img.shields.io/github/license/bizkitPH/migrate?color=ffc61a)](LICENSE)
+
+![Migo renames a repeated price column, fills a short row, and shows that all 9 values survive the round trip](docs/demo.gif)
+
+</div>
+
+## Why
+
+A short script converts most files. Then one of these goes through without an error:
+
+| Your file has             | A quick script gives you       | Migrate gives you                                |
+| ------------------------- | ------------------------------ | ------------------------------------------------ |
+| `007`                     | `7`                            | `"007"`                                          |
+| `9007199254740993`        | `9007199254740992`             | `"9007199254740993"`                             |
+| Two columns named `price` | One of them, the other is gone | `price` and `price_2`                            |
+| A row with a missing cell | `undefined`, or shifted values | An empty cell, and a note telling you which line |
+| `{"id": 1, "id": 2}`      | `{"id": 2}`                    | A stop, because only you know which one is right |
+
+## What it does
+
+- **Migo repairs the file.** Choose or paste a file, and Migo fixes repeated headers, short rows, trailing commas, JSON Lines and long numbers right in the preview. Review every change, undo it, or turn it off. The original file is never touched.
+- **Round Trip shows what would be lost.** Each value is converted and converted back. Anything that does not return the same is listed with its row.
+- **Stress Test looks for trouble early.** It tries awkward values against your mapping, then keeps the smallest failing example as a test you can replay.
+- **Export takes the work with you.** Get the converted data, the mapping, a report, or a TypeScript converter that runs on its own.
+- **Your data stays with you.** There is no account, upload or tracking. It works offline and handles files up to 50 MiB and 500,000 rows.
+
+## Get it
+
+|                   |                                                                                                                                                             |
+| ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Browser**       | Open the [live version](https://bizkitph.github.io/migrate/). It keeps working offline after the first visit, also on a phone.                              |
+| **One HTML file** | Download `migrate-1.4.1.html` from the [latest release](https://github.com/bizkitPH/migrate/releases/latest) and double-click it. No install and no server. |
+| **VS Code**       | Download the `.vsix`, then run `code --install-extension migrate-1.4.1.vsix`.                                                                               |
+| **Command line**  | With Node 24, run the command below.                                                                                                                        |
+
+```sh
+npm install --global https://github.com/bizkitPH/migrate/releases/download/v1.4.1/migrate-1.4.1-cli.tgz
+```
+
+## From the terminal
+
+```console
+$ migrate repair orders.csv
+REVIEW · 2 rows · 3 fields
+✓ Name empty or repeated headers (1)
+  Line 1 "Column 3" · "price" → "price_2"
+✓ Keep extra columns and fill short rows with empty cells (1)
+  Line 3 "Row" · "2 cells" → "3 cells"
+Use --out with a new path to save the repaired copy.
+```
+
+Nothing is written until you add `--out`. Exit codes make it usable in scripts: 0 means pass, 1 means something needs attention, 2 means bad input.
+
+```sh
+migrate repair orders.csv --out fixed.csv
+migrate check orders.csv -m orders.mapping.json --out orders.json
+migrate round-trip orders.csv -m orders.mapping.json --json
+migrate stress -m orders.mapping.json --seed 42
+```
+
+Export the mapping file from the browser. Run `migrate --help` for every option.
+
+## Catch it once, keep it fixed
+
+When a mapping loses data, save the failing case. Here an integer type makes two products collide:
+
+```console
+$ migrate replay examples/product-codes.repro.json
+FAIL · replay · 2 rows · 1 cases · 1 findings
+Product Code [distinct] row 2 (line 2): "00123" and "123" both became 123 in productId (integer). Expected: Distinct inputs must stay distinct
+```
+
+Change the type to text, replay, and it passes. Try it with the files in [examples](examples).
+
+Run the same cases in GitHub Actions so a later change cannot bring the problem back:
+
+```yaml
+jobs:
+  product-codes:
+    uses: bizkitPH/migrate/.github/workflows/replay.yml@v1.4.1
+    with:
+      tool_repository: bizkitPH/migrate
+      tool_ref: v1.4.1
+      mapping: data/products.mapping.json
+      cases: data/regressions
+```
+
+## Build from source
+
+```sh
+git clone https://github.com/bizkitPH/migrate.git
+cd migrate
+npm ci
+npm run build
+npm start
+```
+
+Then open <http://127.0.0.1:4173/>. You need Node 24. The browser app, VS Code extension, command line and exported converter share one TypeScript engine in [packages/core](packages/core).
+
+## Contributing
+
+Bug reports with a small made-up file are the most useful thing you can send. [Open an issue](https://github.com/bizkitPH/migrate/issues/new/choose), or fork the repository and send a pull request. Run `npm run verify` first. It checks the code and builds every release file.
+
+To report a security problem, use [private reporting](https://github.com/bizkitPH/migrate/security/advisories/new).
+
+If Migrate saved your data, a star helps other people find it.
+
+## License
+
+[MIT](LICENSE). Migrate and Migo were created by [John Syte Tiopes](https://github.com/bizkitPH). Keep the [notice](NOTICE) in copies and modified versions.

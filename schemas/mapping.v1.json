@@ -1,0 +1,135 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "mapping.v1.json",
+  "title": "Migrate mapping v1",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "version": {
+      "const": 1
+    },
+    "from": {
+      "enum": [
+        "csv",
+        "json"
+      ]
+    },
+    "to": {
+      "enum": [
+        "json",
+        "csv"
+      ]
+    },
+    "delimiter": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 1,
+      "pattern": "^[^\"\\r\\n\\u0000]$"
+    },
+    "fields": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "source": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256,
+            "pattern": "\\S"
+          },
+          "target": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256,
+            "pattern": "\\S"
+          },
+          "type": {
+            "enum": [
+              "text",
+              "integer",
+              "number",
+              "boolean",
+              "json"
+            ]
+          },
+          "reverse": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "target": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 256,
+                "pattern": "\\S"
+              },
+              "type": {
+                "enum": [
+                  "text",
+                  "integer",
+                  "number",
+                  "boolean",
+                  "json"
+                ]
+              }
+            },
+            "required": [
+              "target",
+              "type"
+            ]
+          },
+          "rules": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "distinct",
+                "preserve",
+                "leadingZeros",
+                "required"
+              ]
+            },
+            "uniqueItems": true
+          }
+        },
+        "required": [
+          "source",
+          "target",
+          "type",
+          "reverse",
+          "rules"
+        ]
+      },
+      "minItems": 1,
+      "maxItems": 128
+    }
+  },
+  "required": [
+    "version",
+    "from",
+    "to",
+    "delimiter",
+    "fields"
+  ],
+  "oneOf": [
+    {
+      "properties": {
+        "from": {
+          "const": "json"
+        },
+        "to": {
+          "const": "csv"
+        }
+      }
+    },
+    {
+      "properties": {
+        "from": {
+          "const": "csv"
+        },
+        "to": {
+          "const": "json"
+        }
+      }
+    }
+  ]
+}

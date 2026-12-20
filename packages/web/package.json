@@ -1,0 +1,27 @@
+{
+  "name": "@migrate/web",
+  "version": "1.4.1",
+  "private": true,
+  "author": "John Syte Tiopes",
+  "license": "MIT",
+  "homepage": "https://bizkitph.github.io/migrate/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/bizkitPH/migrate.git",
+    "directory": "packages/web"
+  },
+  "bugs": {
+    "url": "https://github.com/bizkitPH/migrate/issues"
+  },
+  "type": "module",
+  "dependencies": {
+    "@migrate/core": "1.4.1",
+    "react": "^19.2.3",
+    "react-dom": "^19.2.3",
+    "lucide-react": "^0.562.0",
+    "fflate": "^0.8.2",
+    "@fontsource-variable/inter": "^5.2.8",
+    "@fontsource/jersey-25": "^5.3.1",
+    "@fontsource/ibm-plex-mono": "^5.2.8"
+  }
+}

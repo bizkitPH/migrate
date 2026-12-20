@@ -1,0 +1,305 @@
+.start,
+.start + footer {
+  max-width: 1030px;
+  margin-inline: auto;
+}
+.start {
+  padding-top: clamp(32px, 6vh, 68px);
+}
+.startGrid {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  gap: 20px;
+}
+.startGrid section {
+  min-height: 324px;
+  min-width: 0;
+}
+.uploadCard {
+  padding: 12px;
+  display: grid;
+}
+.landingDrop {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: 24px 12px;
+  background: radial-gradient(ellipse at 50% 0%, var(--tint) 0%, transparent 67%), var(--wash);
+  border: 1.5px dashed var(--mist);
+  text-align: center;
+}
+.landingDrop.dragging {
+  border-color: var(--black);
+  background: var(--tint);
+}
+.landingDrop > *:not(.browse) {
+  pointer-events: none;
+}
+.formatArt,
+.browse,
+.blankProjects,
+.library .cardHead small,
+.entry,
+.entry > button:first-child {
+  display: flex;
+  align-items: center;
+}
+.formatArt {
+  gap: 13px;
+  margin: 0 0 22px;
+  color: var(--mist);
+}
+.formatArt > svg {
+  width: 21px;
+  height: 21px;
+}
+.landingDrop h2 {
+  font-size: 19px;
+}
+.landingDrop p {
+  font-size: 13px;
+  color: var(--muted);
+  margin: 6px 0 18px;
+}
+.browse {
+  font-weight: 540;
+  position: relative;
+  cursor: pointer;
+  gap: 8px;
+  overflow: hidden;
+}
+.browse:focus-within {
+  outline: 3px solid var(--black);
+  outline-offset: 3px;
+}
+.browse input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+  width: 100%;
+}
+.landingDrop small {
+  margin-top: 10px;
+  font-size: 12px;
+}
+.pastePanel {
+  padding: 24px;
+  display: flex;
+  gap: 18px;
+  flex-direction: column;
+}
+.pastePanel h2 svg,
+.library h2 svg {
+  color: var(--black);
+  width: 19px;
+  height: 19px;
+}
+.pastePanel textarea {
+  resize: vertical;
+  flex: 1;
+  min-height: 150px;
+  line-height: 1.7;
+  padding: 14px;
+  background: var(--wash);
+  width: 100%;
+}
+.pastePanel textarea::placeholder {
+  color: var(--muted);
+}
+.library {
+  margin-top: 22px;
+}
+.library .cardHead {
+  min-height: 60px;
+}
+.library .cardHead small {
+  gap: 6px;
+  margin: 0;
+}
+.library .cardHead small svg {
+  width: 15px;
+}
+.blankProjects {
+  gap: 14px;
+  padding: 26px 24px;
+  color: var(--text);
+}
+.blankProjects small {
+  margin-top: 2px;
+}
+.entry {
+  gap: 12px;
+  padding: 0 20px;
+  border-bottom: 1px solid var(--line);
+}
+.entry:last-child {
+  border: none;
+}
+.entry > button:first-child {
+  flex: 1;
+  text-align: left;
+  white-space: normal;
+  justify-content: flex-start;
+  gap: 14px;
+  overflow-wrap: anywhere;
+  min-width: 0;
+  padding: 18px 4px;
+}
+.entry > button:first-child svg:last-child {
+  margin-left: auto;
+}
+.projectName {
+  display: grid;
+  gap: 8px;
+}
+.warning {
+  padding: 12px 16px;
+  border: 1px solid var(--warn);
+  color: var(--brown);
+  background: var(--warn);
+  margin: 12px 0;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+.warning button {
+  margin-left: 6px;
+  text-decoration: underline;
+}
+.strict {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  cursor: pointer;
+  margin: 15px 2px 18px;
+  font-size: 13px;
+  flex-wrap: wrap;
+}
+.strict span {
+  color: var(--muted);
+  font-size: 12px;
+}
+.strict + .results {
+  margin-top: 0;
+}
+.unsaved {
+  font-weight: inherit;
+  color: var(--brown) !important;
+  font-size: 12px;
+}
+.intro .metadata,
+.intro > .tools,
+.actions {
+  flex-wrap: wrap;
+}
+.actions {
+  gap: 12px;
+}
+.previewTools {
+  padding: 12px 22px;
+  background: var(--wash);
+  border-bottom: 1px solid var(--line);
+  flex-wrap: wrap;
+}
+.previewTools button {
+  font-size: 12px;
+  padding: 6px 9px;
+  color: var(--muted);
+}
+.previewTools button[aria-pressed='true'] {
+  color: var(--black);
+  background: var(--tint);
+}
+.pager input {
+  width: 82px;
+}
+.pager .tools {
+  gap: 10px;
+}
+@media (max-width: 820px) {
+  .startGrid {
+    gap: 14px;
+  }
+  .pastePanel {
+    padding: 18px;
+  }
+  .intro {
+    flex-wrap: wrap;
+  }
+  .intro > .tools {
+    gap: 6px;
+  }
+  .intro > .tools > button,
+  .intro .anchor > button {
+    font-size: 13px;
+    padding-inline: 10px;
+  }
+}
+@media (max-width: 650px) {
+  .startGrid {
+    grid-template-columns: 1fr;
+  }
+  .start {
+    padding-top: 22px;
+  }
+  .startGrid section {
+    min-height: 0;
+  }
+  .landingDrop {
+    padding: 18px 10px;
+  }
+  .formatArt {
+    margin-bottom: 16px;
+  }
+  .pastePanel {
+    gap: 12px;
+  }
+  .pastePanel textarea {
+    min-height: 96px;
+  }
+  .library {
+    margin-top: 14px;
+  }
+  .library .cardHead {
+    min-height: 50px;
+  }
+  .library .cardHead h2 {
+    font-size: 14px;
+  }
+  .library .cardHead small {
+    font-size: 11px;
+  }
+  .blankProjects {
+    padding: 20px 14px;
+  }
+  nav {
+    overflow: auto;
+    gap: 16px;
+  }
+  nav button {
+    font-size: 13px;
+    gap: 5px;
+  }
+  .intro > .tools {
+    justify-content: flex-start;
+  }
+  .intro > .tools > button,
+  .intro .anchor > button {
+    font-size: 12px;
+    padding-inline: 8px;
+    gap: 4px;
+  }
+  .intro > .tools > .anchor {
+    margin-left: auto;
+  }
+  .previewTools {
+    padding: 8px 12px;
+  }
+  .pager {
+    flex-wrap: wrap;
+    height: auto;
+    min-height: 48px;
+    padding: 10px 12px;
+  }
+}
