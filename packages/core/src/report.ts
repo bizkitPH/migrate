@@ -1,5 +1,6 @@
 import type { Mapping, Report } from './model.ts'
 import { display } from './model.ts'
+import type { FieldCount } from './model.ts'
 // Token offsets keep editor links correct for single-line and pretty-printed mappings.
 export function locate(text: string, field: number) {
   let index = -1,
@@ -27,6 +28,12 @@ export function locate(text: string, field: number) {
   }
   return { line: 1, column: 1, offset: 0, length: 0 }
 }
+// For example "2 failed, 12 changed".
+export const describeChanges = (c: FieldCount) =>
+  (['failed', 'changed', 'missing'] as const)
+    .filter((status) => c[status])
+    .map((status) => c[status].toLocaleString('en-US') + ' ' + status)
+    .join(', ')
 export function summary(r: Report, m: Mapping) {
   const lines = [
     (r.passed ? 'PASS' : 'FAIL') +
@@ -56,6 +63,10 @@ export function summary(r: Report, m: Mapping) {
     )
   if (r.findings.length > 1000)
     lines.push('Showing the first 1,000 findings. Use JSON for the full report.')
+  if (r.fields?.length) {
+    lines.push('By field')
+    for (const c of r.fields) lines.push('  ' + c.source + ': ' + describeChanges(c))
+  }
   for (const c of r.cells.slice(0, 100))
     lines.push(
       '#' +

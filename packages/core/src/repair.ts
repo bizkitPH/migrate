@@ -1,4 +1,4 @@
-import { check, fits, limits, record, safeNumber } from './model.ts'
+import { check, fits, limits, numberRisk, record } from './model.ts'
 import type { Format } from './model.ts'
 import { checkSize, needsPrefix, parse, scanCsv } from './io.ts'
 
@@ -8,6 +8,8 @@ export const repairs = {
   blank: 'Skip blank lines outside records',
   comma: 'Remove trailing JSON commas',
   digits: 'Keep at-risk numbers as text',
+  long: 'Keep numbers with 16 or more digits as text',
+  notation: 'Preserve exact number formatting as text',
   array: 'Wrap records in a JSON array',
   trim: 'Trim outer spaces in text values',
 }
@@ -160,9 +162,11 @@ function jsonDraft(text: string, suggest: Suggest) {
       const start = i
       while (i + 1 < text.length && /[0-9.eE+-]/.test(text[i + 1])) i++
       const n = text.slice(start, i + 1)
-      if (/^-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?$/.test(n) && (/^-?0\d/.test(n) || !safeNumber(n))) {
+      const risk = /^-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?$/.test(n) && numberRisk(n)
+      if (risk) {
+        const kind = risk === 'padding' || risk === 'precision' ? 'digits' : risk
         const replacement = JSON.stringify(n)
-        if (suggest('digits', line, key || 'Number', n, replacement)) edit(start, i + 1, replacement)
+        if (suggest(kind, line, key || 'Number', n, replacement)) edit(start, i + 1, replacement)
       }
     }
     previous = ch
@@ -190,6 +194,25 @@ export function repairSource(
   d = ',',
   options: RepairOptions = {},
 ): Repair {
+  return inspect(source, format, d, options).plan
+}
+
+// Even valid JSON needs inspection before parsing. Reuse the validated rows so
+// a large clean file does not have to be parsed a second time.
+export function importSource(source: string, format: Format, d = ',') {
+  if (format === 'csv') {
+    try {
+      return { data: parse(source, format, d), repair: undefined }
+    } catch {
+      // Try structural repairs and validate the result below.
+    }
+  }
+  const { plan, data } = inspect(source, format, d, {})
+  check(data, plan.error ?? 'Cannot read this file')
+  return { data, repair: plan.text === source ? undefined : plan }
+}
+
+function inspect(source: string, format: Format, d: string, options: RepairOptions) {
   const groups = new Map<RepairKind, RepairGroup>()
   const suggest: Suggest = (kind, line, field, before, after) => {
     let item = groups.get(kind)
@@ -213,15 +236,49 @@ export function repairSource(
     const bom = source.startsWith('\uFEFF') ? '\uFEFF' : ''
     const body = source.slice(bom.length)
     text = bom + (format === 'csv' ? csvDraft(body, d, suggest) : jsonDraft(body, suggest))
-    const { records, columns } = parse(text, format, d)
+    const data = parse(text, format, d)
+    const { records, columns } = data
     check(records.length && columns.length, 'Add at least one row with fields')
     const formula =
       format === 'csv' &&
       (columns.some(needsPrefix) ||
         records.some((row) => columns.some((col) => needsPrefix(row[col] as string))))
-    return { text, groups: [...groups.values()], rows: records.length, fields: columns.length, formula }
+    const plan: Repair = {
+      text,
+      groups: [...groups.values()],
+      rows: records.length,
+      fields: columns.length,
+      formula,
+    }
+    return { plan, data }
   } catch (e) {
-    return { text, groups: [...groups.values()], rows: 0, fields: 0, error: (e as Error).message }
+    const plan: Repair = {
+      text,
+      groups: [...groups.values()],
+      rows: 0,
+      fields: 0,
+      error: (e as Error).message,
+    }
+    return { plan, data: undefined }
+  }
+}
+// Tell when reading JSON rewrites a number, such as 1.230 to 1.23. Only the original text shows it, because
+// the parsed value is already shorter. The command line and the editor read a file as it is.
+export function numberNote(source: string) {
+  let total = 0,
+    first = ''
+  jsonDraft(source.replace(/^\uFEFF/, ''), (kind, _line, _field, before) => {
+    if (kind === 'notation' && !total++) first = before
+    return false
+  })
+  if (!total) return undefined
+  const short = (s: string) => (s.length > 40 ? s.slice(0, 39) + '…' : s)
+  return {
+    count:
+      total.toLocaleString('en-US') +
+      (total === 1 ? ' number loses its' : ' numbers lose their') +
+      ' exact format when the JSON is read.',
+    example: 'For example, ' + short(first) + ' becomes ' + short(String(Number(first))) + '.',
   }
 }
 export function sourceFormat(file: string): Format {

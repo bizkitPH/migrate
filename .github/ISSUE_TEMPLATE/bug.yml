@@ -35,4 +35,4 @@ body:
     id: version
     attributes:
       label: Version and browser or system
-      placeholder: 1.4.1, Chrome on Windows 11
+      placeholder: 1.5.0, Chrome on Windows 11

@@ -1,8 +1,10 @@
 import {
   collect,
   display,
+  importSource,
   infer,
   needsPrefix,
+  numberRisk,
   parse,
   prepare,
   readMapping,
@@ -14,7 +16,17 @@ import {
   stress,
   delimiter as validateDelimiter,
 } from '@migrate/core'
-import type { Cell, Dataset, Evaluator, Format, Mapping, Repro, Report, Value } from '@migrate/core'
+import type {
+  Cell,
+  Dataset,
+  Evaluator,
+  FieldCount,
+  Format,
+  Mapping,
+  Repro,
+  Report,
+  Value,
+} from '@migrate/core'
 import type { Repair, RepairOptions } from '@migrate/core'
 import { pageSize } from './pages.ts'
 import { portable } from './portable.ts'
@@ -39,6 +51,7 @@ export interface Job {
   safe?: boolean
   strict?: boolean
   mode?: Report['mode']
+  focusField?: number
 }
 export interface Result {
   repair?: Repair
@@ -56,14 +69,25 @@ export type PageRequest = {
   page: number
   filter: Filter
   query: string
+  // Limits the round trip to one field.
+  field?: number
 }
 export type Request = Job | PageRequest | { action: 'clear' }
 export type Message = { id: number; job: Request; text?: string }
 export type Reply = { id: number; result?: Result; error?: string; done?: number }
+export interface DigitExample {
+  field: number
+  row: number
+  risk: NonNullable<ReturnType<typeof numberRisk>>
+  before: string
+  after?: string
+}
 // The preview lists rows. The round trip lists single values, because a row can have 128 of them.
 export type View = Omit<PageRequest, 'action'> & {
   total: number
   counts: Record<Filter, number>
+  fields: FieldCount[]
+  digits: DigitExample[]
   // Rows with a failed value.
   invalid: number
   // Values that have no converted form at all
@@ -102,14 +126,47 @@ async function rest(wanted: () => boolean) {
   if (!wanted()) throw new Error('A newer request replaced this one.')
   return performance.now() + 100
 }
+// Offer a Text shortcut only for a numeric mapping with matching return paths
+// and string inputs. One bounded example per field is enough for the preview.
+function digitExamples(m: Mapping) {
+  const candidates = m.fields.map(
+    ({ type, reverse, source }) =>
+      reverse.target === source &&
+      [type, reverse.type].some((kind) => kind === 'number' || kind === 'integer') &&
+      [type, reverse.type].every((kind) => kind === 'number' || kind === 'integer' || kind === 'text'),
+  )
+  const examples = new Map<number, DigitExample>()
+  const short = (s: string) => (s.length > 48 ? s.slice(0, 24) + '…' + s.slice(-18) : s)
+  function add(c: Cell) {
+    const { field, original } = c
+    if (!candidates[field] || 'missing' in original || original.value == null) return
+    if (typeof original.value !== 'string') {
+      // A mixed JSON column could change genuine numbers into strings.
+      candidates[field] = false
+      examples.delete(field)
+      return
+    }
+    if (c.status === 'preserved' || examples.has(field)) return
+    const input = original.value.trim()
+    if (!/^[+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?$/i.test(input)) return
+    const risk = numberRisk(input)
+    if (!risk) return
+    const after = 'value' in c.restored ? short(String(c.restored.value)) : undefined
+    if (after === original.value) return
+    examples.set(field, { field, row: c.row, risk, before: short(original.value), after })
+  }
+  return { add, list: () => [...examples.values()] }
+}
 // Check every row but keep only what the page needs. A page of cells is worked out again on request.
-async function preview(id: number, check: Evaluator, m: Mapping): Promise<Result> {
+async function preview(id: number, check: Evaluator, m: Mapping, focusField?: number): Promise<Result> {
   newest = id
   last = undefined
   const round = check.mode === 'round-trip',
     failed: number[] = [],
     changed: number[] = [],
-    { row, ...about } = check
+    { row, tally, ...about } = check,
+    byField = tally(),
+    digits = digitExamples(m)
   let invalid = 0,
     unconverted = 0,
     preserved = 0,
@@ -119,8 +176,10 @@ async function preview(id: number, check: Evaluator, m: Mapping): Promise<Result
     pause = performance.now() + 100
   for (let i = 0; i < check.rows; i++) {
     const { cells, findings } = row(i)
+    byField.add(cells)
     let differs = false
     for (const c of cells) {
+      digits.add(c)
       if ('missing' in c.converted && !('missing' in c.original)) unconverted++
       if (c.status === 'preserved') preserved++
       else if (c.status !== 'failed') {
@@ -166,6 +225,8 @@ async function preview(id: number, check: Evaluator, m: Mapping): Promise<Result
       filter: 'all',
       query: '',
       counts: { all, failed: failed.length, changed: changed.length },
+      fields: byField.list(),
+      digits: digits.list(),
       invalid,
       unconverted,
       changes,
@@ -174,17 +235,28 @@ async function preview(id: number, check: Evaluator, m: Mapping): Promise<Result
       prefixes,
     },
   }
-  return page({ action: 'page', id, page: 0, filter: 'all', query: '' }, id)
+  const focus = round && last.view.fields.find((f) => f.field === focusField)
+  return page(
+    {
+      action: 'page',
+      id,
+      page: 0,
+      query: '',
+      field: focus ? focus.field : undefined,
+      filter: focus ? (focus.failed ? 'failed' : 'changed') : 'all',
+    },
+    id,
+  )
 }
 const text = (v: Value) =>
   ('missing' in v || typeof v.value !== 'string' ? display(v) : v.value).toLowerCase()
 let paging = 0
 // Find the rows or values that contain the text. Field names count too in the round trip, where each
-// line names its field.
-async function search(id: number, { filter, query }: PageRequest) {
+// line names its field. Choosing a field keeps only its values.
+async function search(id: number, { filter, query, field }: PageRequest) {
   const current = last!,
     { check, lists, m, view } = current,
-    key = filter + ' ' + query
+    key = [filter, field, query].join(' ')
   if (current.found?.key === key) return current.found.list
   const wantedText = query.toLowerCase(),
     round = check.mode === 'round-trip',
@@ -202,7 +274,8 @@ async function search(id: number, { filter, query }: PageRequest) {
   for (let i = 0; i < view.counts[filter]; i++) {
     const item = pool ? pool[i] : i,
       row = round ? Math.floor(item / width) : item
-    if (round && names[item % width]) {
+    if (field !== undefined && item % width !== field) continue
+    if (!query || (round && names[item % width])) {
       list.push(item)
       continue
     }
@@ -221,8 +294,13 @@ async function page(request: PageRequest, id: number): Promise<Result> {
     throw new Error('The preview has changed. Run the check again.')
   paging = id
   const { check, lists, m, report, view } = last,
-    { filter, query } = request
-  const list = query ? await search(id, request) : filter === 'all' ? undefined : lists[filter]
+    { filter, query, field } = request
+  const list =
+    query || field !== undefined
+      ? await search(id, request)
+      : filter === 'all'
+        ? undefined
+        : lists[filter]
   const total = list ? list.length : view.counts.all,
     index = Math.max(0, Math.min(request.page, Math.ceil(total / pageSize) - 1)),
     start = index * pageSize
@@ -243,7 +321,7 @@ async function page(request: PageRequest, id: number): Promise<Result> {
       shown.findings.push(...findings)
     }
   }
-  return { view: { ...view, page: index, total, filter, query }, report: shown }
+  return { view: { ...view, page: index, total, filter, query, field }, report: shown }
 }
 // Hand finished text to the browser piece by piece, so a large export never sits in memory as one
 // string.
@@ -274,31 +352,30 @@ async function execute(job: Request, id: number): Promise<Result> {
     return { repair: repairSource(source, format, delimiter, job.repairs) }
   }
   if (action === 'import') {
-    if (job.auto) {
-      try {
-        return await execute({ ...job, auto: false }, id)
-      } catch (original) {
-        const repair = repairSource(source, format, delimiter)
-        if (repair.error || repair.text === source) throw original
-        const data = parse(repair.text, format, delimiter)
-        return { mapping: infer(data, format, delimiter), columns: data.columns, repair }
-      }
-    }
     const start = source.search(/[^\s\uFEFF]/)
     if (format === 'json' && source[start] === '{') {
-      const doc = JSON.parse(source.slice(start))
+      // Mapping and replay files have their own strict parsers. Only data
+      // records (including JSON Lines) go through automatic repair.
+      let doc
+      try {
+        doc = JSON.parse(source.slice(start))
+      } catch (error) {
+        if (!job.auto) throw error
+        doc = {}
+      }
       if ('fixture' in doc) return { repro: readRepro(source) }
       if ('fields' in doc) return { mapping: readMapping(source) }
-      throw new Error(
-        'cells' in doc && 'findings' in doc
-          ? 'This is a report. Import the original data, a mapping or a regression file.'
-          : 'Expected a JSON array of records. Wrap a single record in [ ].',
-      )
+      if ('cells' in doc && 'findings' in doc)
+        throw new Error('This is a report. Import the original data, a mapping or a regression file.')
+      if (!job.auto) throw new Error('Expected a JSON array of records. Wrap a single record in [ ].')
     }
     validateDelimiter(delimiter)
-    const data = dataset(format, delimiter)
+    const { data, repair } = job.auto
+      ? importSource(source, format, delimiter)
+      : { data: dataset(format, delimiter), repair: undefined }
+    if (job.auto && !repair) parsed = { key: format === 'csv' ? format + delimiter : format, data }
     if (!data.columns.length || !data.records.length) throw new Error('Add at least one row with fields')
-    return { mapping: infer(data, format, delimiter), columns: data.columns }
+    return { mapping: infer(data, format, delimiter), columns: data.columns, repair }
   }
   const m = job.mapping!
   if (action === 'portable') return { blob: portable(m, job.repro, job.strict, job.safe, job.seed) }
@@ -326,7 +403,7 @@ async function execute(job: Request, id: number): Promise<Result> {
     const all = check.rows * m.fields.length <= longReport
     return { blob: pack(reportParts(collect(check, 0), check, 2, all), 'application/json') }
   }
-  return preview(id, check, m)
+  return preview(id, check, m, job.focusField)
 }
 self.onmessage = async ({ data: { id, job, text } }: { data: Message }) => {
   let reply: Reply

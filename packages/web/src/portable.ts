@@ -27,19 +27,14 @@ export function portable(m: Mapping, repro?: Repro, strict = false, safe = true,
     strToU8(`// Migrate · ${developedBy} · ${credit.license}. Keep this notice and the LICENSE file.
 import {readFileSync,statSync} from 'node:fs'
 import {pathToFileURL} from 'node:url'
-import {decode,limits,maxSize,readMapping,serializeParts,repairSource,parse,prepare,collect} from './index.ts'
+import {decode,limits,maxSize,readMapping,serializeParts,importSource,parse,prepare,collect} from './index.ts'
 export const mapping=readMapping(readFileSync(new URL('./mapping.json',import.meta.url),'utf8'))
 // Large results are easier to write in parts than as one string.
 export function convertParts(input:string,autoRepair=true,onRepair?:(n:number)=>void){
-  let data
-  try { data=parse(input,mapping.from,mapping.delimiter) }
-  catch(error){
-    if(!autoRepair)throw error
-    const plan=repairSource(input,mapping.from,mapping.delimiter)
-    if(plan.error||input===plan.text)throw error
-    data=parse(plan.text,mapping.from,mapping.delimiter)
-    onRepair?.(plan.groups.reduce((n,g)=>n+(g.enabled?g.count:0),0))
-  }
+  const {data,repair}=autoRepair
+    ? importSource(input,mapping.from,mapping.delimiter)
+    : {data:parse(input,mapping.from,mapping.delimiter),repair:undefined}
+  if(repair)onRepair?.(repair.groups.reduce((n,g)=>n+(g.enabled?g.count:0),0))
   const report=collect(prepare(data,mapping,'check',${strict}),0)
   if(!report.passed)throw new Error(report.findings.slice(0,100).map(f=>f.message).join('\\n'))
   return serializeParts(report.converted,mapping,${safe})

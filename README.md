@@ -31,7 +31,7 @@ A short script converts most files. Then one of these goes through without an er
 ## What it does
 
 - **Migo repairs the file.** Choose or paste a file, and Migo fixes repeated headers, short rows, trailing commas, JSON Lines and long numbers right in the preview. Review every change, undo it, or turn it off. The original file is never touched.
-- **Round Trip shows what would be lost.** Each value is converted and converted back. Anything that does not return the same is listed with its row.
+- **Round Trip shows what would be lost.** Each value is converted and converted back. Anything that does not return the same is listed with its row and counted by column, so you can tell one bad column from a problem across the file.
 - **Stress Test looks for trouble early.** It tries awkward values against your mapping, then keeps the smallest failing example as a test you can replay.
 - **Export takes the work with you.** Get the converted data, the mapping, a report, or a TypeScript converter that runs on its own.
 - **Your data stays with you.** There is no account, upload or tracking. It works offline and handles files up to 50 MiB and 500,000 rows.
@@ -41,12 +41,12 @@ A short script converts most files. Then one of these goes through without an er
 |                   |                                                                                                                                                             |
 | ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Browser**       | Open the [live version](https://bizkitph.github.io/migrate/). It keeps working offline after the first visit, also on a phone.                              |
-| **One HTML file** | Download `migrate-1.4.1.html` from the [latest release](https://github.com/bizkitPH/migrate/releases/latest) and double-click it. No install and no server. |
-| **VS Code**       | Download the `.vsix`, then run `code --install-extension migrate-1.4.1.vsix`.                                                                               |
+| **One HTML file** | Download `migrate-1.5.0.html` from the [latest release](https://github.com/bizkitPH/migrate/releases/latest) and double-click it. No install and no server. |
+| **VS Code**       | Download the `.vsix`, then run `code --install-extension migrate-1.5.0.vsix`.                                                                               |
 | **Command line**  | With Node 24, run the command below.                                                                                                                        |
 
 ```sh
-npm install --global https://github.com/bizkitPH/migrate/releases/download/v1.4.1/migrate-1.4.1-cli.tgz
+npm install --global https://github.com/bizkitPH/migrate/releases/download/v1.5.0/migrate-1.5.0-cli.tgz
 ```
 
 ## From the terminal
@@ -89,10 +89,10 @@ Run the same cases in GitHub Actions so a later change cannot bring the problem 
 ```yaml
 jobs:
   product-codes:
-    uses: bizkitPH/migrate/.github/workflows/replay.yml@v1.4.1
+    uses: bizkitPH/migrate/.github/workflows/replay.yml@v1.5.0
     with:
       tool_repository: bizkitPH/migrate
-      tool_ref: v1.4.1
+      tool_ref: v1.5.0
       mapping: data/products.mapping.json
       cases: data/regressions
 ```

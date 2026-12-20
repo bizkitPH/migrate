@@ -66,12 +66,22 @@ export interface Case {
   cells: Cell[]
   repro?: Repro
 }
+// How many values of one field did not return the same.
+export interface FieldCount {
+  field: number
+  source: string
+  changed: number
+  missing: number
+  failed: number
+}
 export interface Report {
   version: 1
   mode: 'check' | 'round-trip' | 'stress' | 'replay'
   passed: boolean
   rows: number
   findings: Finding[]
+  // Round trips only. Fields that returned every value unchanged are left out.
+  fields?: FieldCount[]
   cells: Cell[]
   // Unchanged cells left out of a browser report on a large file.
   omittedCells?: number
@@ -231,7 +241,7 @@ export function validateRepro(r: unknown): asserts r is Repro {
   )
   check(
     rule !== 'leadingZeros' ||
-      r.fixture.some((v) => typeof v.value === 'string' && /^0\d/.test(v.value)),
+      r.fixture.some((v) => typeof v.value === 'string' && hasLeadingZeros(v.value)),
     'Expected an input with leading zeros',
   )
 }
@@ -294,6 +304,16 @@ function escaped(text: string, quote: number) {
   let i = quote
   while (text[i - 1] === '\\') i--
   return (quote - i) % 2 === 1
+}
+export const hasLeadingZeros = (s: string) => /^[+-]?0\d/.test(s)
+
+// Only inspect unquoted numeric tokens. A numeric round trip can succeed while
+// changing the spelling of a price, or the type of a long identifier.
+export function numberRisk(s: string) {
+  if (hasLeadingZeros(s)) return 'padding'
+  if (!safeNumber(s)) return 'precision'
+  if (s.length >= 16 && s.split(/[eE]/, 1)[0].replace(/[+.-]/g, '').length >= 16) return 'long'
+  if (String(Number(s)) !== s) return 'notation'
 }
 export function safeNumber(s: string) {
   // Every plain decimal of up to 15 digits survives a conversion to a number and back.

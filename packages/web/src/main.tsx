@@ -41,11 +41,11 @@ import {
   readMapping,
   sourceFormat,
 } from '@migrate/core'
-import type { Format, Mapping, Report, Repro } from '@migrate/core'
+import type { FieldCount, Format, Mapping, Report, Repro } from '@migrate/core'
 import type { Filter, Message, Reply, Request, Result, View } from './worker.ts'
 import { createWorker, logo, standalone } from './runtime.ts'
 import { MappingTable, Modal } from './ui.tsx'
-import { DataView, Status, Tests, ViewToggle } from './results.tsx'
+import { ByField, DataView, Status, Tests, ViewToggle } from './results.tsx'
 import { Help, type Topic } from './help.tsx'
 import { RepairDialog, MigoFix, RepairTools, repairedFile, type Receipt } from './repair.tsx'
 import { Start, SaveDialog } from './start.tsx'
@@ -122,6 +122,21 @@ const tabs = [
 const empty: Mapping = { version: 1, from: 'csv', to: 'json', delimiter: ',', fields: [] }
 const defaults = { name: '', text: '', format: 'csv' as Format, columns: [] as string[] }
 const message = (e: unknown) => (e as Error).message
+// Tell one bad field from a problem across the file.
+function where(fields: FieldCount[]) {
+  const list = fields
+      .map((c) => ({ name: '“' + shorten(c.source) + '”', values: c.changed + c.missing }))
+      .filter((c) => c.values)
+      .sort((a, b) => b.values - a.values),
+    total = list.reduce((n, c) => n + c.values, 0)
+  if (!total) return ''
+  if (total === 1) return ' in ' + list[0].name
+  if (list.length === 1) return ', all in ' + list[0].name
+  return list[0].values * 2 > total
+    ? ', mostly in ' + list[0].name
+    : ' across ' + count(list.length) + ' fields'
+}
+const shorten = (s: string) => (s.length > 40 ? s.slice(0, 39) + '…' : s)
 
 function App() {
   const [source, setSource] = useState(defaults)
@@ -156,12 +171,13 @@ function App() {
   const [active, activate] = useState<Repro>()
   const [candidate, confirm] = useState<Repro>()
   const [view, showView] = useState<View>()
+  const focusField = useRef<number | undefined>(undefined)
   const pageSeq = useRef(0)
-  async function navigate(page: number, filter: Filter, query: string) {
+  async function navigate(page: number, filter: Filter, query: string, field?: number) {
     if (!view) return
     const current = ++pageSeq.current
     try {
-      const result = await submit({ action: 'page', page, filter, query, id: view.id })
+      const result = await submit({ action: 'page', page, filter, query, field, id: view.id })
       if (current === pageSeq.current) {
         setReport(result.report)
         showView(result.view)
@@ -172,8 +188,8 @@ function App() {
   }
   // Advice opens a filter with an empty search box, which a fresh table gives.
   const [opened, reopen] = useState(0)
-  function open(filter: Filter) {
-    void navigate(0, filter, '').then(() => reopen((n) => n + 1))
+  function open(filter: Filter, field?: number) {
+    void navigate(0, filter, '', field).then(() => reopen((n) => n + 1))
   }
   const [report, setReport] = useState<Report>()
   const [checked, setChecked] = useState(0)
@@ -188,6 +204,7 @@ function App() {
       .replace(/[^a-z0-9]+/g, '-')
       .replace(/-migration$/, '') || 'migration'
   function resetSession() {
+    focusField.current = undefined
     setStrict(false)
     identify({ id: '', revision: 0 })
     mark(false)
@@ -333,8 +350,10 @@ function App() {
         setError('Import a ' + mapping.from.toUpperCase() + ' data file for this mapping.')
         return
       }
+      const field = focusField.current
+      focusField.current = undefined
       submit(
-        { ...job, action: mode },
+        { ...job, action: mode, focusField: field },
         mode === 'stress' || mode === 'replay' ? undefined : source.text,
         (rows) => {
           if (alive) setChecked(rows)
@@ -363,7 +382,31 @@ function App() {
   }
   function switchTab(next: Report['mode']) {
     if (mode !== next) setReport(undefined)
+    focusField.current = undefined
     setMode(next)
+  }
+  function inspectField(c: FieldCount) {
+    close()
+    if (mode === 'round-trip') open(c.failed ? 'failed' : 'changed', c.field)
+    else {
+      switchTab('round-trip')
+      focusField.current = c.field
+    }
+    results.current?.scrollIntoView({ block: 'start' })
+  }
+  function protect(fields: number[]) {
+    const selected = new Set(fields)
+    update({
+      ...mapping,
+      fields: mapping.fields.map((f, i) =>
+        selected.has(i) ? { ...f, type: 'text', reverse: { ...f.reverse, type: 'text' } } : f,
+      ),
+    })
+    const what =
+      fields.length === 1
+        ? '“' + shorten(mapping.fields[fields[0]].source) + '”'
+        : count(fields.length) + ' fields'
+    notify(what + ' set to Text in both directions. Checking again…')
   }
   function replay(r: Repro, useOriginal: boolean) {
     if (useOriginal) {
@@ -421,7 +464,28 @@ function App() {
   const valid = report ? report.rows - (view?.invalid ?? 0) : 0
   const test = mode === 'stress' || mode === 'replay'
   const changes = view?.changes ?? 0
-  const prefixes = safe ? (view?.prefixes ?? 0) : 0
+  // Stress and replay results describe synthetic records. Inspect the actual
+  // file before offering a download from either tab.
+  const [preflight, setPreflight] = useState<View>()
+  const [reviewError, setReviewError] = useState('')
+  useEffect(() => {
+    setPreflight(undefined)
+    setReviewError('')
+    if (!test || modal !== 'review') return
+    let live = true
+    submit({ ...job, action: 'round-trip' }, source.text)
+      .then((r) => {
+        if (live) setPreflight(r.view)
+      })
+      .catch((e) => {
+        if (live) setReviewError(message(e))
+      })
+    return () => {
+      live = false
+    }
+  }, [test, modal, source, mapping, strict])
+  const review = test ? preflight : view
+  const prefixes = safe ? (review?.prefixes ?? 0) : 0
   function advise(): Advice | undefined {
     const rows = (n: number) => count(n) + (n === 1 ? ' row' : ' rows')
     if (!test && !loaded)
@@ -494,7 +558,9 @@ function App() {
           'Every row converts, but ' +
           count(changes) +
           (changes === 1 ? ' value comes' : ' values come') +
-          ' back different.',
+          ' back different' +
+          where(view!.fields) +
+          '.',
         action: [
           mode === 'round-trip' ? 'Show differences' : 'Compare values',
           () => {
@@ -850,6 +916,8 @@ function App() {
                     code={code}
                     view={view}
                     navigate={navigate}
+                    inspect={inspectField}
+                    protect={protect}
                   />
                 )
               )}
@@ -993,20 +1061,29 @@ function App() {
             fields.
           </p>
           {omitted.length > 0 && <p className="warning">Excluded fields · {omitted.join(', ')}</p>}
-          {!test && !!view?.counts.failed && (
+          {reviewError ? (
+            <p className="error" role="alert">
+              {reviewError}
+            </p>
+          ) : (
+            !review && <p role="status">Checking the source file…</p>
+          )}
+          {!!review?.counts.failed && (
             <p className="warning">
-              {count(view.counts.failed)} values fail on the return path. Export only checks the way out.
+              {review.unconverted || strict
+                ? 'Resolve failed values before downloading.'
+                : count(review.counts.failed) +
+                  ' values fail on the return path. Export only checks the way out.'}
             </p>
           )}
-          {test ? (
-            <p>Export checks the source file separately from synthetic cases.</p>
-          ) : (
-            changes > 0 && (
-              <p className="warning">
-                {count(changes)} values changed or went missing on the return path. Review Round Trip
-                before using the file.
-              </p>
-            )
+          {review && review.changes > 0 && (
+            <p className="warning">
+              {count(review.changes)} {review.changes === 1 ? 'value' : 'values'} changed or went missing
+              on the return path{where(review.fields)}. Select a field below to review its values.
+            </p>
+          )}
+          {review && review.fields.length > 0 && (
+            <ByField view={review} mapping={mapping} choose={inspectField} review />
           )}
           {!!prefixes && (
             <p className="warning">
@@ -1032,6 +1109,7 @@ function App() {
             </button>
             <button
               className="primary"
+              disabled={!review || !!review.unconverted || (strict && !!review.counts.failed)}
               onClick={() => {
                 close()
                 void output('convert')
@@ -1522,6 +1600,10 @@ function Importer({
         <RepairDialog
           file={file}
           close={() => inspect(false)}
+          keepOriginal={() => {
+            auto(false)
+            inspect(false)
+          }}
           help={() => help('repair')}
           download={download}
           inspect={async (repairs) =>

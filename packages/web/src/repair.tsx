@@ -2,11 +2,15 @@ import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { ArrowRight, Check, Download, ShieldCheck, TriangleAlert } from 'lucide-react'
 import { count, repairs } from '@migrate/core'
-import type { Repair, RepairOptions } from '@migrate/core'
+import type { Repair, RepairKind, RepairOptions } from '@migrate/core'
 import type { Source } from './projects.ts'
 import { Modal } from './ui.tsx'
 import { Migo } from './migo.tsx'
 import './repair.css'
+
+// Numeric repairs already contain the original token and its quoted replacement.
+const example = (kind: RepairKind, text: string) =>
+  kind === 'digits' || kind === 'long' || kind === 'notation' ? text : JSON.stringify(text)
 
 export interface Receipt {
   before: Source
@@ -38,7 +42,8 @@ export function MigoFix({
   plan?: Repair
   failed: boolean
 }) {
-  const sample = plan?.groups.find((g) => g.enabled)?.examples[0]
+  const group = plan?.groups.find((g) => g.enabled)
+  const sample = group?.examples[0]
   const mood = !enabled ? 'sleepy' : failed ? 'worried' : working ? 'working' : plan ? 'happy' : 'idle'
   return (
     <div className="migoFix" role="group" aria-label="Migo’s workbench" aria-busy={working}>
@@ -49,11 +54,11 @@ export function MigoFix({
           Let Migo fix my data
         </label>
         <div className="migoSample" aria-live="polite">
-          {sample ? (
+          {group && sample ? (
             <>
-              <code>{JSON.stringify(sample.before)}</code>
+              <code>{example(group.kind, sample.before)}</code>
               <ArrowRight />
-              <code>{JSON.stringify(sample.after)}</code>
+              <code>{example(group.kind, sample.after)}</code>
             </>
           ) : !enabled ? (
             'Check the original as written.'
@@ -127,9 +132,9 @@ export function RepairTools({
                     <small>
                       Line {count(line)} · {field}
                     </small>
-                    <code>{JSON.stringify(before)}</code>
+                    <code>{example(g.kind, before)}</code>
                     <ArrowRight />
-                    <code>{JSON.stringify(after)}</code>
+                    <code>{example(g.kind, after)}</code>
                   </div>
                 ))}
               </div>
@@ -170,6 +175,7 @@ export function RepairDialog({
   file,
   inspect,
   apply,
+  keepOriginal,
   close,
   download,
   help,
@@ -177,6 +183,7 @@ export function RepairDialog({
   file: Source
   inspect: (options: RepairOptions) => Promise<Repair>
   apply: (file: Source, plan: Repair) => void
+  keepOriginal: () => void
   close: () => void
   download: (name: string, blob: Blob) => void
   help: () => void
@@ -281,9 +288,9 @@ export function RepairDialog({
                 <small>
                   Line {count(line)} · {field}
                 </small>
-                <code>{JSON.stringify(before)}</code>
+                <code>{example(kind, before)}</code>
                 <ArrowRight />
-                <code>{JSON.stringify(after)}</code>
+                <code>{example(kind, after)}</code>
               </div>
             ))}
           </details>
@@ -307,6 +314,13 @@ export function RepairDialog({
       )}
       <div className="actions">
         <button onClick={close}>Back</button>
+        {ready &&
+          !changed &&
+          plan.groups.some((g) => !g.enabled && (g.kind === 'long' || g.kind === 'notation')) && (
+            <button className="primary" onClick={keepOriginal}>
+              Use original numbers
+            </button>
+          )}
         {changed && (
           <button
             className="secondary"

@@ -27,6 +27,7 @@ import {
   prepare,
   readMapping,
   readRepro,
+  numberNote,
   repairSource,
   repairs,
   sourceFormat,
@@ -37,7 +38,7 @@ import {
   summary,
 } from '../../core/src/index.ts'
 
-const version = '1.4.1'
+const version = '1.5.0'
 const usage = `Migrate ${version} · ${developedBy}
 Export a mapping from the browser, then run one of these commands.
 
@@ -239,10 +240,17 @@ async function main() {
   const m = source !== undefined ? readMapping(source) : repro?.mapping
   if (!m) throw new Error('Missing --mapping')
   if (v.delimiter !== undefined) m.delimiter = v.delimiter === '\\t' ? '\t' : v.delimiter
-  const rows =
-    cmd === 'check' || cmd === 'round-trip'
-      ? prepare(parse(read(file), m.from, m.delimiter), m, cmd, v.strict)
-      : undefined
+  const data =
+    cmd === 'check' || cmd === 'round-trip' ? ({ text: read(file), mode: cmd } as const) : undefined
+  const rows = data && prepare(parse(data.text, m.from, m.delimiter), m, data.mode, v.strict)
+  const note = data && m.from === 'json' ? numberNote(data.text) : undefined
+  // On stderr, so a report or converted data on stdout stays as it is.
+  if (note)
+    console.error(
+      (v.annotations ? '::warning::' : 'Note: ') +
+        (v.quiet ? note.count : note.count + ' ' + note.example) +
+        ' To keep them, run migrate repair FILE --out COPY and use the copy.',
+    )
   // Keep one cell more than the summary shows, so it can say that there are others.
   const r = rows
     ? collect(rows, v.json ? 0 : 101)

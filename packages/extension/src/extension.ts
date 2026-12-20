@@ -2,6 +2,7 @@ import * as vscode from 'vscode'
 import { randomUUID } from 'node:crypto'
 import {
   decode,
+  describeChanges,
   developedBy,
   display,
   limits,
@@ -9,6 +10,7 @@ import {
   maxSize,
   readMapping,
   readRepro,
+  numberNote,
   repairSource,
   sourceFormat,
   replay,
@@ -62,7 +64,14 @@ export function activate(context: vscode.ExtensionContext) {
     }),
   )
 
-  async function show(report: Report, m: Mapping, mapping: vscode.Uri, raw: string, data?: vscode.Uri) {
+  async function show(
+    report: Report,
+    m: Mapping,
+    mapping: vscode.Uri,
+    raw: string,
+    data?: vscode.Uri,
+    note?: ReturnType<typeof numberNote>,
+  ) {
     const links: vscode.DocumentLink[] = [],
       errors: vscode.Diagnostic[] = []
     const lines: string[] = [
@@ -73,6 +82,12 @@ export function activate(context: vscode.ExtensionContext) {
         ' cases · ' +
         report.findings.length +
         ' findings',
+      ...(note
+        ? [
+            note.count + ' ' + note.example,
+            'To keep them, run Migrate: Inspect and Repair on the data file and use the copy.',
+          ]
+        : []),
       '',
     ]
     const link = (label: string, target: vscode.Uri, line: number, column: number) => {
@@ -110,6 +125,12 @@ export function activate(context: vscode.ExtensionContext) {
       link(label, mapping, p.line, p.column)
       lines.push(label)
     }
+    if (report.fields?.length)
+      lines.push(
+        '',
+        'CHANGED BY FIELD',
+        ...report.fields.map((c) => clean(c.source + '   ' + describeChanges(c))),
+      )
     lines.push('', 'VALUES')
     for (const cell of report.cells.slice(0, 200)) {
       lines.push(
@@ -222,14 +243,16 @@ export function activate(context: vscode.ExtensionContext) {
           if (!mapping) return
           const raw = await read(mapping),
             m = readMapping(raw)
+          const input = cmd === 'preview' || cmd === 'roundTrip' ? await read(data!) : ''
           const r =
             cmd === 'stress'
               ? stress(m, args.seed)
               : cmd === 'replay'
                 ? replay(readRepro(await read(repro!)), m)
                 : // The report shows the first 200 cells. One more says whether there are others.
-                  run(await read(data!), m, cmd === 'preview' ? 'check' : 'round-trip', false, 201)
-          return await show(r, m, mapping, raw, data)
+                  run(input, m, cmd === 'preview' ? 'check' : 'round-trip', false, 201)
+          const note = input && m.from === 'json' ? numberNote(input) : undefined
+          return await show(r, m, mapping, raw, data, note)
         } catch (e) {
           void vscode.window.showErrorMessage('Migrate: ' + (e as Error).message)
           return undefined

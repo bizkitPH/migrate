@@ -26,6 +26,7 @@ export function replay(repro: Repro, updated?: Mapping) {
   check(field !== -1, 'Updated mapping lacks assertion field ' + source)
   const result = probe(m, field, rule, repro.fixture)
   result.mode = 'replay'
+  delete result.fields
   result.seed = repro.seed
   result.cases = [
     {
@@ -54,6 +55,8 @@ function scenarios(f: Field, m: Mapping, random: number): Scenario[] {
     cases.push(
       ['Leading zeros', pair ? [sample + '4', '00123', '123', sample + '5'] : ['00123']],
       ['Unsafe integer', ['9007199254740993']],
+      ['Mobile number', pair ? ['09123456789', '9123456789'] : ['09123456789']],
+      ['Decimal places', pair ? ['1.230', '1.23'] : ['1.230']],
       ['Whitespace', pair ? [' ' + sample + ' ', sample] : [' ' + sample + ' ']],
       ['Seeded digits', pair ? ['0' + sample, sample] : [sample]],
     )
@@ -98,7 +101,10 @@ export function stress(m: Mapping, seed = 42) {
     state = (Math.imul(state, 1664525) + 1013904223) >>> 0
     for (const rule of ['convert', ...f.rules] as Assertion[]) {
       for (const [scenario, inputs] of scenarios(f, m, state)) {
-        if (rule === 'leadingZeros' && scenario !== 'Leading zeros' && scenario !== 'Seeded digits')
+        if (
+          rule === 'leadingZeros' &&
+          !['Leading zeros', 'Mobile number', 'Seeded digits'].includes(scenario)
+        )
           continue
         if (rule === 'distinct' && inputs.length < 2) continue
         const values = inputs.map(valueOf)

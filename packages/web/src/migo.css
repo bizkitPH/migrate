@@ -1113,10 +1113,18 @@ footer :focus-visible {
   }
   .primary:not(:disabled):hover,
   .toast:not(:disabled):hover,
-  :is(.tabs, .toggle, .previewTools, .helpTopics) button[aria-pressed='true']:not(:disabled):hover {
+  :is(.tabs, .toggle, .previewTools, .byField, .helpTopics)
+    button[aria-pressed='true']:not(:disabled):hover {
     --edge: var(--iron);
     --key: var(--black);
     color: var(--paper);
+  }
+  /* Keep the bar's track apart from the hover color. */
+  .byField button:hover .track {
+    fill: var(--mist);
+  }
+  .byField button[aria-pressed='true']:hover .track {
+    fill: var(--black);
   }
   nav button.current:not(:disabled):hover,
   .landingDrop .primary:not(:disabled):hover {

@@ -2,12 +2,24 @@ import {
   check,
   display,
   expectations,
+  hasLeadingZeros,
   parseDocument,
   safeNumber,
   validateMapping,
   valueOf,
 } from './model.ts'
-import type { Assertion, Cell, Data, Dataset, Finding, Format, Kind, Mapping, Report } from './model.ts'
+import type {
+  Assertion,
+  Cell,
+  Data,
+  Dataset,
+  FieldCount,
+  Finding,
+  Format,
+  Kind,
+  Mapping,
+  Report,
+} from './model.ts'
 import { checkSize, csvValue, jsonList, needsPrefix, parse, reader, writer } from './io.ts'
 
 function cast(v: unknown, type: Kind, format: Format) {
@@ -36,6 +48,7 @@ export function empty(mode: Report['mode']): Report {
     mode,
     passed: true,
     rows: 0,
+    ...(mode === 'round-trip' ? { fields: [] } : {}),
     cells: [],
     converted: [],
     coverage: [],
@@ -158,7 +171,7 @@ export function evaluator(data: Dataset, m: Mapping, mode: Mode, { focused, stri
         const message = () =>
           `${display(cell.original)} restored as ${display(cell.restored)} via ${f.target} (${f.type} → ${f.reverse.type})`
         if (rules.has('preserve')) fail(cell, 'preserve', message())
-        if (rules.has('leadingZeros') && typeof before === 'string' && /^0\d/.test(before))
+        if (rules.has('leadingZeros') && typeof before === 'string' && hasLeadingZeros(before))
           fail(cell, 'leadingZeros', message())
       }
       if (
@@ -173,27 +186,51 @@ export function evaluator(data: Dataset, m: Mapping, mode: Mode, { focused, stri
     }
     return { converted, cells, findings }
   }
+  // Count the values that did not return the same, with the most affected field first.
+  function tally() {
+    const counts: FieldCount[] = plan.map(({ f, field }) => ({
+      field,
+      source: f.source,
+      changed: 0,
+      missing: 0,
+      failed: 0,
+    }))
+    return {
+      add(cells: Cell[]) {
+        for (let i = 0; i < cells.length; i++) {
+          const { status } = cells[i]
+          if (status !== 'preserved') counts[i][status]++
+        }
+      },
+      list: () => counts.filter(affected).sort((a, b) => affected(b) - affected(a)),
+    }
+  }
   return {
     mode,
     rows: data.records.length,
+    tally,
     coverage: plan.flatMap(({ f, rules }) =>
       [...new Set(['convert', ...rules])].map((r) => f.source + ' · ' + r),
     ),
     row,
   }
 }
+export const affected = (c: FieldCount) => c.changed + c.missing + c.failed
 export type Evaluator = ReturnType<typeof evaluator>
 // Collect every row in one report. Pass a number of cells to keep when only the first few are shown.
-export function collect({ mode, rows, coverage, row }: Evaluator, keep = Infinity) {
-  const report = empty(mode)
+export function collect({ mode, rows, coverage, row, tally }: Evaluator, keep = Infinity) {
+  const report = empty(mode),
+    counts = tally()
   Object.assign(report, { rows, coverage })
   for (let i = 0; i < rows; i++) {
     const { converted, cells, findings } = row(i)
     report.converted.push(converted)
+    counts.add(cells)
     for (const finding of findings) report.findings.push(finding)
     if (report.cells.length < keep) report.cells.push(...cells)
   }
   report.passed = !report.findings.length
+  if (report.fields) report.fields = counts.list()
   return report
 }
 // Write a report as JSON in pieces, because the cells of a large file fit neither in memory nor in one

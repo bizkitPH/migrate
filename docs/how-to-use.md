@@ -30,10 +30,10 @@ Start with one UTF-8 file of up to 50 MiB, 500,000 rows, 128 fields and 5,000,00
 1. **Optional inspection.** Choose a CSV, TSV, JSON, JSONL or NDJSON file, or paste your data. For delimited text, check the delimiter first. Click **Inspect & repair** in the import window to customize repairs. In an open migration, use **Inspect & repair source**.
 2. **Review the changes.** Expand **Before and after** to see source lines and examples. Turn individual groups on or off. Migrate checks the entire result again. If a problem remains, use **Back** to edit the input and inspect again.
 3. **Check the assumptions.** Extra CSV cells get new columns, short rows get empty cells at the end, and blank lines outside multi-column records can be skipped. Repeated headers get distinct names. Inspect the alignment if a cell might be missing in the middle. Trimming outer whitespace can change meaningful text and starts off.
-4. **Protect JSON values.** A single object or newline-separated records can become an array. Trailing commas can be removed. Long numbers that would lose digits and unquoted numbers with leading zeros can be stored as text. A repeated JSON key or broken quote needs a manual edit.
+4. **Protect JSON values.** Migo reads numbers before parsing the file. It quotes codes with leading zeros, numbers with 16 or more digits, numbers too large to store, and numbers whose formatting would change. For example, `1.230` becomes `"1.230"` so the last zero survives. In **Inspect & repair**, clear the long number or formatting option if you need numeric values and accept normalization. A repeated JSON key or broken quote needs a manual edit.
 5. **Keep the result.** Choose **Download copy** for the corrected source, or **Use repaired copy** and then **Import file** to continue. **Restore original** reverses the change before import. A raw copy keeps formulas. Open it as text and use spreadsheet-safe export for spreadsheets.
 
-> In a terminal, inspect with `migrate repair input.csv`. Write a validated copy with `migrate repair input.csv --out cleaned.csv`. Add `--trim` only if you want to remove whitespace. For JSON Lines, use `migrate repair events.jsonl --out events.json`. In VS Code, run **Migrate: Inspect and Repair** and compare both sides before saving the new document.
+> In a terminal, inspect with `migrate repair input.csv`. Write a validated copy with `migrate repair input.csv --out cleaned.csv`. Add `--trim` only if you want to remove whitespace. For JSON Lines, use `migrate repair events.jsonl --out events.json`. In VS Code, run **Migrate: Inspect and Repair** and compare both sides before saving the new document. `migrate check` and `migrate round-trip` read a JSON file as it is, and print a note when a number such as `1.230` loses its format. Repair the file first to keep it. Preview and Round Trip in VS Code show the same note.
 
 ## Field mapping and rules
 
@@ -52,9 +52,11 @@ A field links one source column or JSON path to a target name. Only mapped field
 Use these checks on your actual data. A successful preview can still contain changes that you did not forbid.
 
 1. **Preview.** Check the row count and output values. Select **Failed** to isolate invalid rows. Use **Search values** to find rows by their contents. Use the page number and press Enter to jump to a page. The row number stays tied to the original record.
-2. **Round Trip.** Each line is one value. Search by field name or value, and read across Original, Converted and Restored. **Preserved** means the value and type match. **Changed** means they differ. **Missing** means the return path lost the field. **Failed** indicates a conversion or rule error.
-3. **Strict mode.** Enable it to block dropped columns, differences and spreadsheet protection changes. Otherwise, use **Round-trip changes** to inspect differences before deciding whether to accept them.
-4. **Export evidence.** Choose **Export** then **Round Trip report** to download the full report, including rows outside the current page. Reports can contain original values.
+2. **Round Trip.** **Changes by field** counts the values that did not return the same, with the most affected field first. Choose a field to see only its values, and choose it again to see every field. Each line below is one value. Search by field name or value, and read across Original, Converted and Restored. **Preserved** means the value and type match. **Changed** means they differ. **Missing** means the return path lost the field. **Failed** indicates a conversion or rule error.
+3. **Check a column.** In Preview or the export review, select a count such as **mobile 12 of 50 changed** to jump to the affected values in Round Trip. With more than five affected fields, search by source or target name.
+4. **Keep as Text.** If a numeric mapping would drop a digit or change formatting, compare the highlighted example with the restored value. Apply **Keep as Text** to the whole field or review several fixes and select only the fields you want. Both mapping directions update together. **Undo mapping change** reverses the entire selection. Mixed JSON fields containing actual numbers need manual review.
+5. **Strict mode.** Enable it to block dropped columns, differences and spreadsheet protection changes. Otherwise, use **Round-trip changes** to inspect differences before deciding whether to accept them.
+6. **Export evidence.** Choose **Export** then **Round Trip report** to download the full report, including rows outside the current page. Its `fields` list holds the count for each field. Reports can contain original values.
 
 > CSV uses empty text for missing fields and null. JSON can distinguish missing, null and empty strings. Exact restoration may require a different input representation.
 
@@ -106,7 +108,7 @@ Migrate runs in Safari on iPhone and iPad and in Chrome on Android. The tabs mov
 
 Use a mapping exported from the browser. Replace the filenames below with paths to your own files.
 
-1. **Install the CLI.** Use Node 24 and run `npm install --global ./migrate-1.4.1-cli.tgz`. Run `migrate --help` or `migrate help replay` for usage.
+1. **Install the CLI.** Use Node 24 and run `npm install --global ./migrate-1.5.0-cli.tgz`. Run `migrate --help` or `migrate help replay` for usage.
 2. **Check or convert.** Run `migrate check records.csv -m records.mapping.json --out records.json`. Choose an output path that does not exist. Run `migrate round-trip records.csv -m records.mapping.json --strict --json` for an exact comparison.
 3. **Generate and replay.** Run `migrate stress -m records.mapping.json --seed 42` and `migrate replay case.repro.json -m records.mapping.json`. Exit 0 means pass, 1 means a failed check and 2 means an invalid input or file operation.
 4. **Install the VSIX.** In desktop VS Code, choose **Extensions**, open the menu and select **Install from VSIX**. Press **F1** and select **Migrate: Help** to reopen this guide.
@@ -124,7 +126,7 @@ Use the first failed line or field to narrow down the cause. Fix a copy of the s
 4. **Unsafe number or lost leading zeros.** Keep identifiers as text. In JSON put quotes around the digits before importing. Digits lost by an earlier tool must be recovered from the original file.
 5. **Export disabled.** Attach source data, wait for Preview and fix failed rows. Check for excluded fields or spreadsheet changes if Strict mode is on. Download a report to review all findings.
 6. **Project missing.** Reopen the same browser profile and address. Import an exported mapping if storage was cleared. For a conflict between tabs, save a separate project.
-7. **Cannot open the browser app.** The simplest fix is to download `migrate-1.4.1.html` and open it, which needs no server. To use the web ZIP, extract the entire web ZIP, open a terminal in the extracted folder and run `node serve.mjs` using Node 24. Keep it running and open `http://127.0.0.1:4173/`. If the port is in use, check whether Migrate is already running.
+7. **Cannot open the browser app.** The simplest fix is to download `migrate-1.5.0.html` and open it, which needs no server. To use the web ZIP, extract the entire web ZIP, open a terminal in the extracted folder and run `node serve.mjs` using Node 24. Keep it running and open `http://127.0.0.1:4173/`. If the port is in use, check whether Migrate is already running.
 8. **File is not UTF-8 text.** In Excel choose **File**, **Save As** and the **CSV UTF-8** format. In Notepad choose **Save as** and set **Encoding** to **UTF-8**.
 9. **Old version after an update.** Reload the page twice while the server is running. Saved projects are kept.
 
