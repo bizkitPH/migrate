@@ -24,6 +24,16 @@ jobs:
           path: release/
       - name: Include the release license notices on the website
         run: unzip -q release/migrate-*-web.zip 'LICENSE*.txt' 'NOTICE.txt' -d packages/web/dist
+      # Added after packaging so the release ZIP never carries the Search Console token.
+      - name: Add the Search Console files to the website
+        run: |
+          printf 'google-site-verification: google45eb4bc36178248d.html' > packages/web/dist/google45eb4bc36178248d.html
+          cat > packages/web/dist/sitemap.xml <<'EOF'
+          <?xml version="1.0" encoding="UTF-8"?>
+          <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+            <url><loc>https://bizkitph.github.io/migrate/</loc></url>
+          </urlset>
+          EOF
       - uses: actions/upload-pages-artifact@v5
         if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.repository == 'bizkitPH/migrate'
         with:
