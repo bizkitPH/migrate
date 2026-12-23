@@ -89,6 +89,28 @@
               ]
             },
             "uniqueItems": true
+          },
+          "scale": {
+            "type": "object",
+            "description": "Check decimal places on the source, converted and restored values. max ignores trailing zeros. exact counts them.",
+            "additionalProperties": false,
+            "properties": {
+              "mode": {
+                "enum": [
+                  "max",
+                  "exact"
+                ]
+              },
+              "places": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 100
+              }
+            },
+            "required": [
+              "mode",
+              "places"
+            ]
           }
         },
         "required": [

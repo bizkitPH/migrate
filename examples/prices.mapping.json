@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "from": "csv",
+  "to": "json",
+  "delimiter": ",",
+  "fields": [
+    {
+      "source": "unit_price",
+      "target": "unit_price",
+      "type": "text",
+      "reverse": { "target": "unit_price", "type": "text" },
+      "rules": ["required"],
+      "scale": { "mode": "exact", "places": 2 }
+    },
+    {
+      "source": "weight_kg",
+      "target": "weight_kg",
+      "type": "number",
+      "reverse": { "target": "weight_kg", "type": "text" },
+      "rules": [],
+      "scale": { "mode": "max", "places": 2 }
+    }
+  ]
+}

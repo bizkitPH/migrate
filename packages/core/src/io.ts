@@ -105,7 +105,8 @@ export function checkSize(rows: number, fields: number) {
   if (over) throw new Error('File has more than ' + over + '. Split it and try again.')
 }
 function json(text: string): Dataset {
-  const { value, lines } = readDocument(text)
+  const numberTokens = new Map<string, Map<number, string>>()
+  const { value, lines } = readDocument(text, numberTokens)
   check(Array.isArray(value), 'Expected a JSON array of records')
   const records = value as Data[]
   const columns = new Set<string>()
@@ -129,7 +130,7 @@ function json(text: string): Dataset {
     check(record(item), 'Each JSON row must be a record')
     visit(item)
   }
-  return { records, columns: [...columns], lines }
+  return { records, columns: [...columns], lines, ...(numberTokens.size && { numberTokens }) }
 }
 export function parse(text: string, format: Format, d = ','): Dataset {
   fits(text)

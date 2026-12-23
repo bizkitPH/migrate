@@ -1,14 +1,17 @@
+import { maxDecimalPlaces, scaleLabel, type DecimalScale } from './scale.ts'
+
 export type Format = 'csv' | 'json'
 export const types = ['text', 'integer', 'number', 'boolean', 'json'] as const
 export type Kind = (typeof types)[number]
 export const rules = ['distinct', 'preserve', 'leadingZeros', 'required'] as const
 export type Rule = (typeof rules)[number]
-export type Assertion = Rule | 'convert'
+export type Assertion = Rule | 'convert' | 'scale'
 export const expectations: Record<Assertion, string> = {
   distinct: 'Distinct inputs must stay distinct',
   preserve: 'Restore the exact original value and type',
   leadingZeros: 'Keep leading zeros after a round trip',
   required: 'Supply a non-empty value',
+  scale: 'Meet the decimal scale set for this field',
   convert: 'Convert without errors or unsafe numbers',
 }
 export interface Field {
@@ -17,7 +20,9 @@ export interface Field {
   type: Kind
   reverse: { target: string; type: Kind }
   rules: Rule[]
+  scale?: DecimalScale
 }
+export const fieldRules = (f: Field): Assertion[] => (f.scale ? [...f.rules, 'scale'] : f.rules)
 export interface Mapping {
   version: 1
   from: Format
@@ -35,10 +40,15 @@ export interface Repro {
   fixture: Value[]
   assertion: { source: string; rule: Assertion }
 }
+export function assertionLabel({ mapping, assertion }: Repro) {
+  const scale = mapping.fields.find((f) => f.source === assertion.source)?.scale
+  return assertion.rule === 'scale' && scale ? scaleLabel(scale) : expectations[assertion.rule]
+}
 export interface Dataset {
   columns: string[]
   records: Data[]
   lines: number[]
+  numberTokens?: Map<string, Map<number, string>>
 }
 export interface Finding {
   field: number
@@ -172,7 +182,20 @@ export function validateMapping(m: unknown): asserts m is Mapping {
     'Expected 1–128 mapping fields',
   )
   for (const f of m.fields) {
-    exact(f, 'source target type reverse rules', 'mapping field')
+    const hasScale = record(f) && Object.hasOwn(f, 'scale')
+    exact(f, 'source target type reverse rules' + (hasScale ? ' scale' : ''), 'mapping field')
+    if (hasScale) {
+      exact(f.scale, 'mode places', 'decimal scale')
+      const { mode, places } = f.scale
+      check(mode === 'max' || mode === 'exact', 'Decimal scale mode must be max or exact')
+      check(
+        typeof places === 'number' &&
+          Number.isInteger(places) &&
+          places >= 0 &&
+          places <= maxDecimalPlaces,
+        'Decimal places must be an integer from 0 to ' + maxDecimalPlaces,
+      )
+    }
     exact(f.reverse, 'target type', 'reverse mapping')
     check(
       types.includes(f.type as Kind) && types.includes(f.reverse.type as Kind),
@@ -218,7 +241,8 @@ export function validateRepro(r: unknown): asserts r is Repro {
   exact(r.assertion, 'source rule', 'assertion')
   const { source, rule } = r.assertion
   check(
-    r.mapping.fields.some((f) => f.source === source) && [...rules, 'convert'].includes(rule as Rule),
+    r.mapping.fields.some((f) => f.source === source && (rule !== 'scale' || f.scale)) &&
+      [...rules, 'convert', 'scale'].includes(rule as Rule),
     'Invalid assertion',
   )
   check(
@@ -258,11 +282,15 @@ export function readRepro(text: string) {
 export const parseDocument = (text: string) => readDocument(text).value
 // Read a JSON document once before parsing it. Refuse duplicate keys and numbers that parsing would
 // round, and note the line where each record starts.
-export function readDocument(text: string): { value: unknown; lines: number[] } {
+export function readDocument(
+  text: string,
+  numberTokens?: Dataset['numberTokens'],
+): { value: unknown; lines: number[] } {
   fits(text)
   text = text.replace(/^\uFEFF/, '')
   const stack: (Set<string> | undefined)[] = [],
-    lines: number[] = []
+    lines: number[] = [],
+    keysByDepth: string[] = []
   let line = 1
   for (let i = 0; i < text.length; i++) {
     const c = text[i]
@@ -282,6 +310,7 @@ export function readDocument(text: string): { value: unknown; lines: number[] } 
       if (key.includes('\\')) key = JSON.parse('"' + key + '"')
       check(!keys.has(key), 'Duplicate JSON key ' + JSON.stringify(key) + ' at offset ' + start)
       keys.add(key)
+      if (numberTokens && stack.length >= 2) keysByDepth[stack.length - 2] = key
     } else if (c === '{' || c === '[') {
       if (stack.length === 1) lines.push(line)
       stack.push(c === '{' ? new Set() : undefined)
@@ -296,6 +325,22 @@ export function readDocument(text: string): { value: unknown; lines: number[] } 
         safeNumber(token) || Number.isNaN(Number(token)),
         'Unsafe number ' + token + ' at offset ' + start + ' — quote it to preserve digits',
       )
+      // The browser may add a scale rule after import. Remember only changed
+      // spellings of numeric leaf fields, never elements inside an array cell.
+      if (
+        numberTokens &&
+        stack.length >= 2 &&
+        String(Number(token)) !== token &&
+        !stack.includes(undefined, 1)
+      ) {
+        const name = keysByDepth.slice(0, stack.length - 1).join('.')
+        let column = numberTokens.get(name)
+        if (!column) {
+          column = new Map()
+          numberTokens.set(name, column)
+        }
+        column.set(lines.length - 1, token)
+      }
     }
   }
   return { value: JSON.parse(text), lines }

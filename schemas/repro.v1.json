@@ -68,7 +68,8 @@
             "preserve",
             "leadingZeros",
             "required",
-            "convert"
+            "convert",
+            "scale"
           ]
         }
       },

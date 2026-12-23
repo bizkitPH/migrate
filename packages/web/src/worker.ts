@@ -93,6 +93,7 @@ export type View = Omit<PageRequest, 'action'> & {
   invalid: number
   // Values that have no converted form at all
   unconverted: number
+  scaleFailures: number
   preserved: number
   cellCount: number
   changes: number
@@ -175,6 +176,7 @@ async function preview(id: number, check: Evaluator, m: Mapping, focusField?: nu
     digits = digitExamples(m)
   let invalid = 0,
     unconverted = 0,
+    scaleFailures = 0,
     preserved = 0,
     changes = 0,
     cellCount = 0,
@@ -203,6 +205,9 @@ async function preview(id: number, check: Evaluator, m: Mapping, focusField?: nu
         prefixes++
     }
     if (findings.length) invalid++
+    // A failed reverse cast also blocks export when the field must meet a scale.
+    if (findings.some((f) => f.rule === 'scale' || (f.rule === 'convert' && m.fields[f.field].scale)))
+      scaleFailures++
     if (!round && findings.length) failed.push(i)
     if (!round && differs) changed.push(i)
     if (performance.now() > pause) {
@@ -235,6 +240,7 @@ async function preview(id: number, check: Evaluator, m: Mapping, focusField?: nu
       digits: digits.list(),
       invalid,
       unconverted,
+      scaleFailures,
       changes,
       preserved,
       cellCount,

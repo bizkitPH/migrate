@@ -1,4 +1,5 @@
 export * from './model.ts'
+export * from './scale.ts'
 export * from './io.ts'
 export * from './repair.ts'
 export { affected, collect, prepare, reportParts, run } from './engine.ts'

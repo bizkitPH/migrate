@@ -1,6 +1,6 @@
 {
   "name": "@migrate/cli",
-  "version": "1.5.2",
+  "version": "1.6.0",
   "private": true,
   "author": "John Syte Tiopes",
   "license": "MIT",
@@ -18,6 +18,6 @@
     "migrate": "dist/migrate.cjs"
   },
   "dependencies": {
-    "@migrate/core": "1.5.2"
+    "@migrate/core": "1.6.0"
   }
 }

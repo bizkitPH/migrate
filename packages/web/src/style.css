@@ -829,6 +829,20 @@ dialog::backdrop {
   margin-top: 14px;
   flex-wrap: wrap;
 }
+.scaleOptions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 8px;
+  font-size: 14px;
+}
+.scaleOptions select {
+  width: auto;
+}
+.scaleOptions input {
+  width: 80px;
+}
 .choice:has(:checked) {
   background: var(--wash);
   border-color: var(--mist);

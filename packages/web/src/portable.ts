@@ -13,7 +13,10 @@ export function portable(m: Mapping, repro?: Repro, strict = false, safe = true,
   validateMapping(m)
   validateSeed(seed)
   const candidate =
-    repro?.mapping.from === m.from && m.fields.some((f) => f.source === repro.assertion.source)
+    repro?.mapping.from === m.from &&
+    m.fields.some(
+      (f) => f.source === repro.assertion.source && (repro.assertion.rule !== 'scale' || f.scale),
+    )
       ? repro
       : stress(m, seed).cases.find((c) => c.repro)?.repro
   const files: Record<string, Uint8Array> = {}
@@ -40,7 +43,8 @@ export function convertParts(input:string,autoRepair=true,onRepair?:(n:number)=>
     if(note)onWarning(note.count+' '+note.example+' Enable repairs and map the affected fields as Text in both directions.')
   }
   const report=collect(prepare(data,mapping,'check',${strict}),0)
-  if(!report.passed)throw new Error(report.findings.slice(0,100).map(f=>f.message).join('\\n'))
+  if(!report.passed)throw new Error(report.findings.slice(0,100).map(f=>
+    'Row '+f.row+' · '+mapping.fields[f.field].source+' · '+f.message+' · '+f.expected).join('\\n'))
   if(onWarning){
     const warning=mappedNumberWarning(data,mapping,report)
     if(warning)onWarning(warning)

@@ -637,6 +637,7 @@ input:not([type='checkbox']):not([type='file']) {
   border-radius: 0;
 }
 .importSettings select,
+.map .scaleOptions select,
 .helpLayout aside select {
   --arrow: linear-gradient(var(--ink), var(--ink));
   padding-right: 34px;

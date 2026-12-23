@@ -32,6 +32,7 @@ A short script converts most files. Then one of these goes through without an er
 
 - **Migo repairs the file.** Choose or paste a file, and Migo fixes repeated headers, short rows, trailing commas, JSON Lines and long numbers right in the preview. Review every change, undo it, or turn it off. The original file is never touched.
 - **Round Trip shows what would be lost.** Each value is converted and converted back. Anything that does not return the same is listed with its row and counted by column, so you can tell one bad column from a problem across the file.
+- **Decimal scale checks individual fields.** Require exactly two places for `unit_price` while letting `weight_kg` vary. Migrate flags failures before export without rounding or adding zeros.
 - **Stress Test looks for trouble early.** It tries awkward values against your mapping, then keeps the smallest failing example as a test you can replay.
 - **Export takes the work with you.** Get the converted data, the mapping, a report, or a TypeScript converter that runs on its own.
 - **Your data stays with you.** There is no account, upload or tracking. It works offline and handles files up to 50 MiB and 500,000 rows.
@@ -41,12 +42,12 @@ A short script converts most files. Then one of these goes through without an er
 |                   |                                                                                                                                                             |
 | ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Browser**       | Open the [live version](https://bizkitph.github.io/migrate/). It keeps working offline after the first visit, also on a phone.                              |
-| **One HTML file** | Download `migrate-1.5.2.html` from the [latest release](https://github.com/bizkitPH/migrate/releases/latest) and double-click it. No install and no server. |
-| **VS Code**       | Download the `.vsix`, then run `code --install-extension migrate-1.5.2.vsix`.                                                                               |
+| **One HTML file** | Download `migrate-1.6.0.html` from the [latest release](https://github.com/bizkitPH/migrate/releases/latest) and double-click it. No install and no server. |
+| **VS Code**       | Download the `.vsix`, then run `code --install-extension migrate-1.6.0.vsix`.                                                                               |
 | **Command line**  | With Node 24, run the command below.                                                                                                                        |
 
 ```sh
-npm install --global https://github.com/bizkitPH/migrate/releases/download/v1.5.2/migrate-1.5.2-cli.tgz
+npm install --global https://github.com/bizkitPH/migrate/releases/download/v1.6.0/migrate-1.6.0-cli.tgz
 ```
 
 ## From the terminal
@@ -72,6 +73,19 @@ migrate stress -m orders.mapping.json --seed 42
 
 Export the mapping file from the browser. Run `migrate --help` for every option.
 
+## Check decimal places
+
+Choose **Add rule → Decimal scale** on a field, or add `"scale": {"mode": "exact", "places": 2}` alongside its `rules` array. The [price mapping](examples/prices.mapping.json) uses **Exactly** for prices and **At most** for weights. Try it with `migrate check examples/prices.csv -m examples/prices.mapping.json`.
+
+| Input | Exactly 2 (Text) | At most 2 |
+| --- | --- | --- |
+| `12.5` | Fail | Pass |
+| `12.50` | Pass | Pass |
+| `12.500` | Fail | Pass |
+| `12.505` | Fail | Fail |
+
+The rule checks the source, converted and restored values. For fixed formatting, repair JSON numbers first and use **Text** in both directions. A **Number** conversion can drop a final zero. Existing mappings keep their behavior until you add a rule.
+
 ## Catch it once, keep it fixed
 
 When a mapping loses data, save the failing case. Here an integer type makes two products collide:
@@ -89,10 +103,10 @@ Run the same cases in GitHub Actions so a later change cannot bring the problem 
 ```yaml
 jobs:
   product-codes:
-    uses: bizkitPH/migrate/.github/workflows/replay.yml@v1.5.2
+    uses: bizkitPH/migrate/.github/workflows/replay.yml@v1.6.0
     with:
       tool_repository: bizkitPH/migrate
-      tool_ref: v1.5.2
+      tool_ref: v1.6.0
       mapping: data/products.mapping.json
       cases: data/regressions
 ```

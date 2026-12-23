@@ -11,7 +11,7 @@ import {
   TriangleAlert,
   XCircle,
 } from 'lucide-react'
-import { affected, count, display, get, valueOf, expectations } from '@migrate/core'
+import { affected, count, display, get, valueOf } from '@migrate/core'
 import type { FieldCount, Mapping, Report, Repro, Value } from '@migrate/core'
 import type { View, Filter, DigitExample } from './worker.ts'
 import { pageSize } from './pages.ts'
@@ -303,6 +303,7 @@ export function DataView({
         <div className="error" key={i}>
           <TriangleAlert />
           Row {count(x.row)} · Line {x.line} · {m.fields[x.field].source} · {x.message}
+          {x.rule === 'scale' && ' · ' + x.expected}
         </div>
       ))}
       {r.findings.length > 5 && (
@@ -559,7 +560,7 @@ export function Tests({
           {failure ? (
             <>
               <p>
-                <b>Expected</b> {expectations[failure.rule]}
+                <b>Expected</b> {failure.expected}
               </p>
               <p className="bad">
                 <b>Actual</b> {failure.message}

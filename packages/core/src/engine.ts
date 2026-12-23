@@ -2,6 +2,7 @@ import {
   check,
   display,
   expectations,
+  fieldRules,
   hasLeadingZeros,
   parseDocument,
   safeNumber,
@@ -21,6 +22,7 @@ import type {
   Report,
 } from './model.ts'
 import { checkSize, csvValue, jsonList, needsPrefix, parse, reader, writer } from './io.ts'
+import { matchesScale, scaleLabel } from './scale.ts'
 
 function cast(v: unknown, type: Kind, format: Format) {
   if (v == null) return format === 'csv' ? '' : v
@@ -78,10 +80,11 @@ export function evaluator(data: Dataset, m: Mapping, mode: Mode, { focused, stri
   checkSize(data.records.length, m.fields.length)
   const plan = (focused ? [focused.field] : m.fields.map((_, i) => i)).map((field) => {
     const f = m.fields[field],
-      active = focused ? [focused.rule] : f.rules
+      active = focused ? [focused.rule] : fieldRules(f)
     return {
       f,
       field,
+      tokens: f.scale ? data.numberTokens?.get(f.source) : undefined,
       rules: new Set<Assertion>(strict ? [...active, 'preserve'] : active),
       source: reader(f.source, m.from),
       target: reader(f.target, m.to),
@@ -106,11 +109,11 @@ export function evaluator(data: Dataset, m: Mapping, mode: Mode, { focused, stri
         line,
         rule,
         message,
-        expected: expectations[rule],
+        expected: rule === 'scale' ? scaleLabel(m.fields[cell.field].scale!) : expectations[rule],
         ...(relatedRow ? { relatedRow } : {}),
       })
     }
-    for (const { f, field, rules, source, target, convert, restore, seen } of plan) {
+    for (const { f, field, rules, source, target, convert, restore, seen, tokens } of plan) {
       const original = source(input)
       const cell: Cell = {
         field,
@@ -132,6 +135,20 @@ export function evaluator(data: Dataset, m: Mapping, mode: Mode, { focused, stri
       }
       if (rules.has('required') && (original == null || original === ''))
         fail(cell, 'required', 'Required field is ' + display(cell.original))
+      if (rules.has('scale') && f.scale && original != null && original !== '') {
+        const raw = tokens?.get(index) ?? original
+        if (!matchesScale(raw, f.scale))
+          fail(cell, 'scale', 'Source ' + display(valueOf(raw)) + ' does not match the decimal scale')
+        else if (!matchesScale(target(converted), f.scale))
+          fail(
+            cell,
+            'scale',
+            display(valueOf(raw)) +
+              ' became ' +
+              display(cell.converted) +
+              '. Repair the source and use Text to keep decimal places',
+          )
+      }
       if (rules.has('distinct')) {
         const key = display(cell.converted),
           first = seen.get(key)
@@ -151,7 +168,12 @@ export function evaluator(data: Dataset, m: Mapping, mode: Mode, { focused, stri
       try {
         restore(restored, cast(target(converted), f.reverse.type, m.from))
       } catch (e) {
-        if (mode === 'round-trip' || rules.has('preserve') || rules.has('leadingZeros'))
+        if (
+          mode === 'round-trip' ||
+          rules.has('preserve') ||
+          rules.has('leadingZeros') ||
+          rules.has('scale')
+        )
           fail(
             cell,
             'convert',
@@ -166,6 +188,21 @@ export function evaluator(data: Dataset, m: Mapping, mode: Mode, { focused, stri
       const before = source(input),
         after = source(restored)
       cell.restored = valueOf(after)
+      if (
+        cell.status !== 'failed' &&
+        rules.has('scale') &&
+        f.scale &&
+        before != null &&
+        before !== '' &&
+        !matchesScale(after, f.scale)
+      )
+        fail(
+          cell,
+          'scale',
+          'Restored ' +
+            display(cell.restored) +
+            ' does not match the decimal scale. Check the reverse mapping',
+        )
       if (cell.status !== 'failed' && !same(before, after)) {
         cell.status = after === undefined ? 'missing' : 'changed'
         const message = () =>

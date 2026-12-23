@@ -35,7 +35,7 @@ import {
   decode,
   developedBy,
   display,
-  expectations,
+  assertionLabel,
   limits,
   maxSize,
   readMapping,
@@ -542,8 +542,11 @@ function App() {
     if (!report.passed)
       return {
         mood: 'worried',
-        text:
-          rows(view?.invalid ?? 0) + ' can’t be converted yet. Fix the field type or the source value.',
+        text: view?.scaleFailures
+          ? rows(view.scaleFailures) +
+            ' with decimal scale errors. Check the values and both field types.'
+          : rows(view?.invalid ?? 0) +
+            ' can’t be converted yet. Fix the field type or the source value.',
         action: [
           'Show problem rows',
           () => {
@@ -743,7 +746,12 @@ function App() {
                   {menu && (
                     <div className="menu">
                       <button
-                        disabled={!loaded || !report || (mode === 'check' && !report.passed)}
+                        disabled={
+                          !loaded ||
+                          !report ||
+                          (mode === 'check' && !report.passed) ||
+                          (!test && !!view?.scaleFailures)
+                        }
                         onClick={() => {
                           setMenu(false)
                           if (
@@ -1092,7 +1100,7 @@ function App() {
           )}
           {!!review?.counts.failed && (
             <p className="warning">
-              {review.unconverted || strict
+              {review.unconverted || review.scaleFailures || strict
                 ? 'Resolve failed values before downloading.'
                 : count(review.counts.failed) +
                   ' values fail on the return path. Export only checks the way out.'}
@@ -1131,7 +1139,12 @@ function App() {
             </button>
             <button
               className="primary"
-              disabled={!review || !!review.unconverted || (strict && !!review.counts.failed)}
+              disabled={
+                !review ||
+                !!review.unconverted ||
+                !!review.scaleFailures ||
+                (strict && !!review.counts.failed)
+              }
               onClick={() => {
                 close()
                 void output('convert')
@@ -1161,7 +1174,7 @@ function App() {
             <label className="choice">
               <input type="checkbox" required />
               <span>
-                I confirm this assertion<small>{expectations[candidate.assertion.rule]}</small>
+                I confirm this assertion<small>{assertionLabel(candidate)}</small>
               </span>
             </label>
             <div className="actions">
@@ -1187,7 +1200,7 @@ function App() {
               <b>
                 {r.assertion.source} · {r.scenario}
               </b>
-              <small>{expectations[r.assertion.rule]}</small>
+              <small>{assertionLabel(r)}</small>
               <div className="tools">
                 <button className="secondary compact" onClick={() => replay(r, true)}>
                   Restore original

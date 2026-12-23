@@ -1,4 +1,5 @@
-import { check, validateMapping, validateRepro, validateSeed, valueOf } from './model.ts'
+import { check, fieldRules, validateMapping, validateRepro, validateSeed, valueOf } from './model.ts'
+import { scaleLabel, type DecimalScale } from './scale.ts'
 import type { Assertion, Case, Data, Field, Mapping, Repro, Value } from './model.ts'
 import { put } from './io.ts'
 import { empty, evaluate } from './engine.ts'
@@ -24,6 +25,7 @@ export function replay(repro: Repro, updated?: Mapping) {
   const { source, rule } = repro.assertion
   const field = m.fields.findIndex((f) => f.source === source)
   check(field !== -1, 'Updated mapping lacks assertion field ' + source)
+  check(rule !== 'scale' || m.fields[field].scale, 'Updated mapping lacks a decimal scale for ' + source)
   const result = probe(m, field, rule, repro.fixture)
   result.mode = 'replay'
   delete result.fields
@@ -40,6 +42,13 @@ export function replay(repro: Repro, updated?: Mapping) {
   return result
 }
 type Scenario = [string, unknown[]]
+// Start with a valid decimal so a failed probe identifies a conversion problem.
+function scaleScenarios(scale: DecimalScale): Scenario[] {
+  const n = scale.places
+  const samples = [n ? '1.' + '0'.repeat(n) : '1']
+  if (n) samples.push('0.' + '0'.repeat(n - 1) + '1')
+  return [[scaleLabel(scale), samples]]
+}
 function scenarios(f: Field, m: Mapping, random: number): Scenario[] {
   const pair = f.rules.includes('distinct')
   const sample = String(100 + (random % 900))
@@ -99,8 +108,9 @@ export function stress(m: Mapping, seed = 42) {
   let state = seed
   m.fields.forEach((f, i) => {
     state = (Math.imul(state, 1664525) + 1013904223) >>> 0
-    for (const rule of ['convert', ...f.rules] as Assertion[]) {
-      for (const [scenario, inputs] of scenarios(f, m, state)) {
+    for (const rule of ['convert', ...fieldRules(f)] as Assertion[]) {
+      const probes = rule === 'scale' && f.scale ? scaleScenarios(f.scale) : scenarios(f, m, state)
+      for (const [scenario, inputs] of probes) {
         if (
           rule === 'leadingZeros' &&
           !['Leading zeros', 'Mobile number', 'Seeded digits'].includes(scenario)

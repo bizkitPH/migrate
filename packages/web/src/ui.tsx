@@ -20,8 +20,16 @@ import {
   ToggleLeft,
   ArrowRightLeft,
 } from 'lucide-react'
-import { count, types, rules, expectations, suggestTarget } from '@migrate/core'
-import type { Field, Kind, Mapping, Rule } from '@migrate/core'
+import {
+  count,
+  types,
+  rules,
+  expectations,
+  suggestTarget,
+  maxDecimalPlaces,
+  scaleLabel,
+} from '@migrate/core'
+import type { Field, Kind, Mapping, Rule, DecimalScale } from '@migrate/core'
 import { pageSize } from './pages.ts'
 
 export const labels = {
@@ -207,8 +215,16 @@ export function TypeIcon({ type }: { type: Kind }) {
   const Icon = type === 'text' ? Type : type === 'boolean' ? ToggleLeft : type === 'json' ? Braces : Hash
   return <Icon className={'kind ' + type} aria-hidden />
 }
-function Rules({ field, change }: { field: Field; change: (r: Rule[]) => void }) {
+function Rules({ field, update }: { field: Field; update: (f: Field) => void }) {
   const [open, set] = useState(false)
+  const [invalid, setInvalid] = useState<string>()
+  const change = (rules: Rule[]) => update({ ...field, rules })
+  const { scale } = field
+  const close = () => {
+    setInvalid(undefined)
+    set(false)
+  }
+  const hasRules = field.rules.length > 0 || !!scale
   return (
     <div className="ruleList">
       {field.rules.map((r) => (
@@ -224,16 +240,26 @@ function Rules({ field, change }: { field: Field; change: (r: Rule[]) => void })
           <X />
         </button>
       ))}
+      {scale && (
+        <button
+          className="pill"
+          title={scaleLabel(scale)}
+          aria-label={'Edit decimal scale for ' + field.source}
+          onClick={() => set(true)}
+        >
+          <Hash /> {scale.mode === 'exact' ? 'Exact' : 'Max'} {scale.places} dp
+        </button>
+      )}
       <button
-        className={'addRule ' + (field.rules.length ? 'mini' : '')}
+        className={'addRule ' + (hasRules ? 'mini' : '')}
         aria-label={'Add rule for ' + field.source}
         onClick={() => set(true)}
       >
         <Plus />
-        {!field.rules.length && 'Add rule'}
+        {!hasRules && 'Add rule'}
       </button>
       {open && (
-        <Modal title={'Rules for ' + field.source} close={() => set(false)}>
+        <Modal title={'Rules for ' + field.source} close={close}>
           {rules.map((r) => (
             <label key={r} className="choice">
               <input
@@ -249,8 +275,71 @@ function Rules({ field, change }: { field: Field; change: (r: Rule[]) => void })
               </span>
             </label>
           ))}
+          <label className="choice">
+            <input
+              type="checkbox"
+              checked={!!scale}
+              onChange={(e) => {
+                setInvalid(undefined)
+                const next = { ...field }
+                if (e.target.checked) next.scale = { mode: 'max', places: 2 }
+                else delete next.scale
+                update(next)
+              }}
+            />
+            <span>
+              <b>Decimal scale</b>
+              <small>Check decimal places without rounding or padding.</small>
+            </span>
+          </label>
+          {scale && (
+            <>
+              <div className="scaleOptions">
+                <select
+                  aria-label="Scale mode"
+                  value={scale.mode}
+                  onChange={(e) =>
+                    update({
+                      ...field,
+                      scale: { ...scale, mode: e.target.value as DecimalScale['mode'] },
+                    })
+                  }
+                >
+                  <option value="max">At most</option>
+                  <option value="exact">Exactly</option>
+                </select>
+                <input
+                  aria-label="Decimal places"
+                  type="number"
+                  min={0}
+                  max={maxDecimalPlaces}
+                  aria-invalid={invalid !== undefined}
+                  value={invalid ?? scale.places}
+                  onChange={(e) => {
+                    const places = e.target.valueAsNumber
+                    if (!Number.isInteger(places) || places < 0 || places > maxDecimalPlaces) {
+                      setInvalid(e.target.value)
+                      return
+                    }
+                    setInvalid(undefined)
+                    update({ ...field, scale: { ...scale, places } })
+                  }}
+                />
+                decimal places
+              </div>
+              {invalid !== undefined ? (
+                <small role="alert">Enter a whole number from 0 to {maxDecimalPlaces}.</small>
+              ) : (
+                <small>
+                  {scale.mode === 'exact'
+                    ? 'Count trailing zeros. Use Text in both directions to keep them.'
+                    : 'Trailing zeros do not count. Values that need rounding fail.'}
+                </small>
+              )}
+            </>
+          )}
           <div className="actions">
-            <button className="primary" onClick={() => set(false)}>
+            <button className="primary" disabled={invalid !== undefined} onClick={close}>
               <Check /> Done
             </button>
           </div>
@@ -279,9 +368,13 @@ export function MappingTable({
   const matches = useMemo(() => {
     const text = query.trim().toLowerCase()
     return fields.flatMap((f, i) =>
-      [f.source, f.target, f.type, ...f.rules.map((r) => labels[r])].some((s) =>
-        s.toLowerCase().includes(text),
-      )
+      [
+        f.source,
+        f.target,
+        f.type,
+        ...f.rules.map((r) => labels[r]),
+        f.scale ? 'decimal scale ' + scaleLabel(f.scale) : '',
+      ].some((s) => s.toLowerCase().includes(text))
         ? [i]
         : [],
     )
@@ -424,7 +517,14 @@ export function MappingTable({
                     </div>
                   </td>
                   <td>
-                    {reverse ? f.source : <Rules field={f} change={(rules) => change({ rules })} />}
+                    {reverse ? (
+                      f.source
+                    ) : (
+                      <Rules
+                        field={f}
+                        update={(next) => apply(fields.map((item, j) => (i === j ? next : item)))}
+                      />
+                    )}
                   </td>
                   <td>
                     <button

@@ -16,6 +16,7 @@ import {
   parse,
   prepare,
   repairSource,
+  scaleLabel,
   sourceFormat,
   replay,
   stress,
@@ -128,7 +129,7 @@ export function activate(context: vscode.ExtensionContext) {
       const p = locate(raw, i)
       const label = clean(f.source + ' → ' + f.target + ' (' + f.type + ')')
       link(label, mapping, p.line, p.column)
-      lines.push(label)
+      lines.push(label + (f.scale ? ' · ' + scaleLabel(f.scale) : ''))
     }
     if (report.fields?.length)
       lines.push(

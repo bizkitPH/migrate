@@ -39,7 +39,7 @@ import {
   summary,
 } from '../../core/src/index.ts'
 
-const version = '1.5.2'
+const version = '1.6.0'
 const usage = `Migrate ${version} · ${developedBy}
 Export a mapping from the browser, then run one of these commands.
 

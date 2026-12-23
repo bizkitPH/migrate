@@ -47,7 +47,8 @@
               "preserve",
               "leadingZeros",
               "required",
-              "convert"
+              "convert",
+              "scale"
             ]
           },
           "expected": {
@@ -283,7 +284,8 @@
                     "preserve",
                     "leadingZeros",
                     "required",
-                    "convert"
+                    "convert",
+                    "scale"
                   ]
                 },
                 "expected": {
