@@ -35,7 +35,7 @@ Start with one UTF-8 file of up to 50 MiB, 500,000 rows, 128 fields and 5,000,00
 
 > In a terminal, inspect with `migrate repair input.csv`. Write a validated copy with `migrate repair input.csv --out cleaned.csv`. Add `--trim` only if you want to remove whitespace. For JSON Lines, use `migrate repair events.jsonl --out events.json`. In VS Code, run **Migrate: Inspect and Repair** and compare both sides before saving the new document.
 
-> **JSON number formatting.** `migrate check` and `migrate round-trip` warn when reading JSON changes the format of a number, including decimals with 16 or more digits. For example, `12345678901234.50` becomes `12345678901234.5`. Preview and Round Trip in VS Code show the same note. Even with `--strict`, the comparison starts after reading the JSON, so the check can still pass. To keep every decimal place, repair the file first and map the field as **Text** in both directions.
+> **JSON number formatting.** With automatic repair off, Preview, Round Trip and the export review show when reading JSON changes a number’s format. For example, `12345678901234.50` becomes `12345678901234.5`. The CLI and VS Code show the same note. Even in strict mode, the comparison starts after reading the JSON, so the check can still pass. To keep every decimal place, repair the file first and map the field as **Text** in both directions. A numeric mapping can remove the final zero again.
 
 ## Field mapping and rules
 
@@ -93,7 +93,7 @@ Open **Export** in a migration and choose the file you need.
 3. **Reports.** Choose **Round Trip report** for source data. In Stress Test or Replay choose **Current report** for synthetic or saved cases.
 4. **TypeScript converter.** Extract the ZIP and use Node 24. Run `node converter.ts --help`, then `node converter.ts input.csv` or `node converter.ts input.json` for the mapped input format. Run `npm test` to check synthetic rules and included regressions.
 
-> The converter prints the result to the terminal. Its tests may fail on unresolved mapping problems. Read the failing assertion and fix the mapping before relying on the result.
+> The converter writes data to standard output and warnings to standard error. Use `--strict-input` to skip automatic repairs. It warns if reading JSON changes a number’s format or if a numeric mapping removes decimal places from text. Its tests may fail on unresolved mapping problems. Read the failing assertion and fix the mapping before relying on the result.
 
 ## Use on a phone
 
@@ -110,7 +110,7 @@ Migrate runs in Safari on iPhone and iPad and in Chrome on Android. The tabs mov
 
 Use a mapping exported from the browser. Replace the filenames below with paths to your own files.
 
-1. **Install the CLI.** Use Node 24 and run `npm install --global ./migrate-1.5.1-cli.tgz`. Run `migrate --help` or `migrate help replay` for usage.
+1. **Install the CLI.** Use Node 24 and run `npm install --global ./migrate-1.5.2-cli.tgz`. Run `migrate --help` or `migrate help replay` for usage.
 2. **Check or convert.** Run `migrate check records.csv -m records.mapping.json --out records.json`. Choose an output path that does not exist. Run `migrate round-trip records.csv -m records.mapping.json --strict --json` for an exact comparison.
 3. **Generate and replay.** Run `migrate stress -m records.mapping.json --seed 42` and `migrate replay case.repro.json -m records.mapping.json`. Exit 0 means pass, 1 means a failed check and 2 means an invalid input or file operation.
 4. **Install the VSIX.** In desktop VS Code, choose **Extensions**, open the menu and select **Install from VSIX**. Press **F1** and select **Migrate: Help** to reopen this guide.
@@ -128,7 +128,7 @@ Use the first failed line or field to narrow down the cause. Fix a copy of the s
 4. **Unsafe number or lost leading zeros.** Keep identifiers as text. In JSON put quotes around the digits before importing. Digits lost by an earlier tool must be recovered from the original file.
 5. **Export disabled.** Attach source data, wait for Preview and fix failed rows. Check for excluded fields or spreadsheet changes if Strict mode is on. Download a report to review all findings.
 6. **Project missing.** Reopen the same browser profile and address. Import an exported mapping if storage was cleared. For a conflict between tabs, save a separate project.
-7. **Cannot open the browser app.** The simplest fix is to download `migrate-1.5.1.html` and open it, which needs no server. To use the web ZIP, extract the entire web ZIP, open a terminal in the extracted folder and run `node serve.mjs` using Node 24. Keep it running and open `http://127.0.0.1:4173/`. If the port is in use, check whether Migrate is already running.
+7. **Cannot open the browser app.** The simplest fix is to download `migrate-1.5.2.html` and open it, which needs no server. To use the web ZIP, extract the entire web ZIP, open a terminal in the extracted folder and run `node serve.mjs` using Node 24. Keep it running and open `http://127.0.0.1:4173/`. If the port is in use, check whether Migrate is already running.
 8. **File is not UTF-8 text.** In Excel choose **File**, **Save As** and the **CSV UTF-8** format. In Notepad choose **Save as** and set **Encoding** to **UTF-8**.
 9. **Old version after an update.** Reload the page twice while the server is running. Saved projects are kept.
 

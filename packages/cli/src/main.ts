@@ -22,6 +22,7 @@ import {
   developedBy,
   limits,
   locate,
+  mappedNumberWarning,
   maxSize,
   parse,
   prepare,
@@ -38,7 +39,7 @@ import {
   summary,
 } from '../../core/src/index.ts'
 
-const version = '1.5.1'
+const version = '1.5.2'
 const usage = `Migrate ${version} · ${developedBy}
 Export a mapping from the browser, then run one of these commands.
 
@@ -242,7 +243,8 @@ async function main() {
   if (v.delimiter !== undefined) m.delimiter = v.delimiter === '\\t' ? '\t' : v.delimiter
   const data =
     cmd === 'check' || cmd === 'round-trip' ? ({ text: read(file), mode: cmd } as const) : undefined
-  const rows = data && prepare(parse(data.text, m.from, m.delimiter), m, data.mode, v.strict)
+  const dataset = data && parse(data.text, m.from, m.delimiter)
+  const rows = data && dataset && prepare(dataset, m, data.mode, v.strict)
   const note = data && m.from === 'json' ? numberNote(data.text) : undefined
   // On stderr, so a report or converted data on stdout stays as it is.
   if (note)
@@ -257,6 +259,13 @@ async function main() {
     : repro
       ? replay(repro, m)
       : stress(m, Number(v.seed ?? 42))
+  const warning = dataset && mappedNumberWarning(dataset, m, r)
+  if (warning)
+    console.error(
+      v.annotations
+        ? '::warning::' + escapeCommand(warning)
+        : 'Note: ' + (v.quiet ? 'Number formatting changed during conversion.' : warning),
+    )
   if (v.out && r.passed) publish(v.out, serializeParts(r.converted, m))
   if (v.quiet) {
     console.log(

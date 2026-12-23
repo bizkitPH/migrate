@@ -486,6 +486,7 @@ function App() {
   }, [test, modal, source, mapping, strict])
   const review = test ? preflight : view
   const prefixes = safe ? (review?.prefixes ?? 0) : 0
+  const numberWarning = !test && view?.numberWarning
   function advise(): Advice | undefined {
     const rows = (n: number) => count(n) + (n === 1 ? ' row' : ' rows')
     if (!test && !loaded)
@@ -569,6 +570,11 @@ function App() {
             results.current?.scrollIntoView({ block: 'start' })
           },
         ],
+      }
+    if (numberWarning)
+      return {
+        mood: 'worried',
+        text: 'The parsed values match, but some numbers changed format on import. Check the example below.',
       }
     if (omitted.length)
       return {
@@ -744,6 +750,7 @@ function App() {
                             test ||
                             !report!.passed ||
                             changes ||
+                            numberWarning ||
                             omitted.length ||
                             prefixes ||
                             (mapping.to === 'csv' && !safe)
@@ -805,6 +812,12 @@ function App() {
                 />
               )}
             </Guide>
+            {numberWarning && (
+              <div className="warning" role="status">
+                <strong>Number formatting</strong> · {numberWarning} Use Inspect &amp; repair source and
+                set the affected fields to Text in both directions to keep the original format.
+              </div>
+            )}
             {loaded && !test && (
               <div className="repairOpen">
                 <button
@@ -862,7 +875,10 @@ function App() {
                   {report && (
                     <Status
                       valid={report.passed}
-                      changed={!test && mode !== 'check' && !!view && view.preserved < view.cellCount}
+                      changed={
+                        !!numberWarning ||
+                        (!test && mode !== 'check' && !!view && view.preserved < view.cellCount)
+                      }
                       label={
                         test
                           ? report.passed
@@ -873,7 +889,7 @@ function App() {
                             : count(view?.preserved ?? 0) +
                               ' of ' +
                               count(view?.cellCount ?? 0) +
-                              ' preserved'
+                              (numberWarning ? ' preserved after parsing' : ' preserved')
                       }
                     />
                   )}
@@ -1061,6 +1077,12 @@ function App() {
             fields.
           </p>
           {omitted.length > 0 && <p className="warning">Excluded fields · {omitted.join(', ')}</p>}
+          {review?.numberWarning && (
+            <p className="warning">
+              <strong>Number formatting</strong> · {review.numberWarning} This download uses the parsed
+              values. To keep the original format, go back and repair the source first.
+            </p>
+          )}
           {reviewError ? (
             <p className="error" role="alert">
               {reviewError}

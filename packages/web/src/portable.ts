@@ -27,19 +27,27 @@ export function portable(m: Mapping, repro?: Repro, strict = false, safe = true,
     strToU8(`// Migrate · ${developedBy} · ${credit.license}. Keep this notice and the LICENSE file.
 import {readFileSync,statSync} from 'node:fs'
 import {pathToFileURL} from 'node:url'
-import {decode,limits,maxSize,readMapping,serializeParts,importSource,parse,prepare,collect} from './index.ts'
+import {decode,limits,maxSize,readMapping,serializeParts,importSource,parse,prepare,collect,numberNote,mappedNumberWarning} from './index.ts'
 export const mapping=readMapping(readFileSync(new URL('./mapping.json',import.meta.url),'utf8'))
 // Large results are easier to write in parts than as one string.
-export function convertParts(input:string,autoRepair=true,onRepair?:(n:number)=>void){
+export function convertParts(input:string,autoRepair=true,onRepair?:(n:number)=>void,onWarning?:(message:string)=>void){
   const {data,repair}=autoRepair
     ? importSource(input,mapping.from,mapping.delimiter)
     : {data:parse(input,mapping.from,mapping.delimiter),repair:undefined}
   if(repair)onRepair?.(repair.groups.reduce((n,g)=>n+(g.enabled?g.count:0),0))
+  if(onWarning && !autoRepair && mapping.from==='json'){
+    const note=numberNote(input)
+    if(note)onWarning(note.count+' '+note.example+' Enable repairs and map the affected fields as Text in both directions.')
+  }
   const report=collect(prepare(data,mapping,'check',${strict}),0)
   if(!report.passed)throw new Error(report.findings.slice(0,100).map(f=>f.message).join('\\n'))
+  if(onWarning){
+    const warning=mappedNumberWarning(data,mapping,report)
+    if(warning)onWarning(warning)
+  }
   return serializeParts(report.converted,mapping,${safe})
 }
-export const convert=(input:string)=>[...convertParts(input)].join('')
+export const convert=(input:string,onWarning?:(message:string)=>void)=>[...convertParts(input,true,undefined,onWarning)].join('')
 if(process.argv[1]&&pathToFileURL(process.argv[1]).href===import.meta.url){
   const file=process.argv[2]
   if(!file||file==='--help'||file==='-h'){
@@ -49,7 +57,9 @@ if(process.argv[1]&&pathToFileURL(process.argv[1]).href===import.meta.url){
     const info=statSync(file)
     if(!info.isFile()||info.size>limits.bytes)throw new Error('Expected a file up to '+maxSize+'.')
     if(process.argv.length>4 || (process.argv[3] && process.argv[3]!=='--strict-input'))throw new Error('Unknown option. Run node converter.ts --help.')
-    for(const part of convertParts(decode(readFileSync(file)),process.argv[3]!=='--strict-input',n=>console.error('Source corrections: '+n)))process.stdout.write(part)
+    const parts=convertParts(decode(readFileSync(file)),process.argv[3]!=='--strict-input',
+      n=>console.error('Source corrections: '+n),message=>console.error('Note: '+message))
+    for(const part of parts)process.stdout.write(part)
   }catch(e){
     console.error('Conversion stopped. '+(e as Error).message)
     process.exitCode=1
@@ -85,6 +95,7 @@ if(existsSync(file))test('saved regression',()=>{
       '\n\nNode 24+. Run `node converter.ts input.' +
       m.from +
       '` and `npm test`. Tests intentionally fail on unresolved findings. Edit mapping.json to fix them. No dependency installation required. See HELP.md.\n\n' +
+      'Warnings go to stderr. Use --strict-input to skip repairs. A numeric mapping can remove trailing zeros even after repair. To keep them, enable repairs and map those fields as Text in both directions. When importing the module, pass a warning handler as the second argument to convert or the fourth argument to convertParts.\n\n' +
       'Strict mode is ' +
       (strict ? 'on' : 'off') +
       '. Stress seed is ' +

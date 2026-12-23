@@ -1,6 +1,31 @@
-import type { Mapping, Report } from './model.ts'
-import { display } from './model.ts'
-import type { FieldCount } from './model.ts'
+import type { Dataset, FieldCount, Mapping, Report } from './model.ts'
+import { display, numberRisk } from './model.ts'
+import { reader } from './io.ts'
+
+// A saved numeric mapping can undo the protection added by quoting a decimal during repair.
+// Compare the actual output so an unrelated numeric field never causes a warning.
+export function mappedNumberWarning(data: Dataset, mapping: Mapping, report: Report) {
+  for (const field of mapping.fields) {
+    if (field.type !== 'number' && field.type !== 'integer') continue
+    const input = reader(field.source, mapping.from)
+    const output = reader(field.target, mapping.to)
+    for (let i = 0; i < data.records.length; i++) {
+      const before = input(data.records[i])
+      if (typeof before !== 'string' || before === '') continue
+      const after = output(report.converted[i])
+      if (after == null || before === String(after)) continue
+      const risk = numberRisk(before.trim())
+      if (risk !== 'notation' && risk !== 'long') continue
+      return (
+        'Number formatting changed in row ' +
+        (i + 1) +
+        ' for ' +
+        JSON.stringify(field.source) +
+        '. Map the field as Text in both directions to keep the original format.'
+      )
+    }
+  }
+}
 // Token offsets keep editor links correct for single-line and pretty-printed mappings.
 export function locate(text: string, field: number) {
   let index = -1,

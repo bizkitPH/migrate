@@ -1,20 +1,23 @@
 import * as vscode from 'vscode'
 import { randomUUID } from 'node:crypto'
 import {
+  collect,
   decode,
   describeChanges,
   developedBy,
   display,
   limits,
   locate,
+  mappedNumberWarning,
   maxSize,
   readMapping,
   readRepro,
   numberNote,
+  parse,
+  prepare,
   repairSource,
   sourceFormat,
   replay,
-  run,
   stress,
 } from '@migrate/core'
 import { helpPage } from './help.ts'
@@ -71,6 +74,7 @@ export function activate(context: vscode.ExtensionContext) {
     raw: string,
     data?: vscode.Uri,
     note?: ReturnType<typeof numberNote>,
+    mappingWarning?: string,
   ) {
     const links: vscode.DocumentLink[] = [],
       errors: vscode.Diagnostic[] = []
@@ -88,6 +92,7 @@ export function activate(context: vscode.ExtensionContext) {
             'To keep the format, run Migrate: Inspect and Repair. Use the copy and map the affected fields as Text in both directions.',
           ]
         : []),
+      ...(mappingWarning ? [mappingWarning] : []),
       '',
     ]
     const link = (label: string, target: vscode.Uri, line: number, column: number) => {
@@ -243,16 +248,15 @@ export function activate(context: vscode.ExtensionContext) {
           if (!mapping) return
           const raw = await read(mapping),
             m = readMapping(raw)
-          const input = cmd === 'preview' || cmd === 'roundTrip' ? await read(data!) : ''
-          const r =
-            cmd === 'stress'
-              ? stress(m, args.seed)
-              : cmd === 'replay'
-                ? replay(readRepro(await read(repro!)), m)
-                : // The report shows the first 200 cells. One more says whether there are others.
-                  run(input, m, cmd === 'preview' ? 'check' : 'round-trip', false, 201)
-          const note = input && m.from === 'json' ? numberNote(input) : undefined
-          return await show(r, m, mapping, raw, data, note)
+          if (cmd === 'stress') return await show(stress(m, args.seed), m, mapping, raw, data)
+          if (cmd === 'replay')
+            return await show(replay(readRepro(await read(repro!)), m), m, mapping, raw, data)
+          const input = await read(data!)
+          const dataset = parse(input, m.from, m.delimiter)
+          // The report shows the first 200 cells. One more says whether there are others.
+          const r = collect(prepare(dataset, m, cmd === 'preview' ? 'check' : 'round-trip'), 201)
+          const note = m.from === 'json' ? numberNote(input) : undefined
+          return await show(r, m, mapping, raw, data, note, mappedNumberWarning(dataset, m, r))
         } catch (e) {
           void vscode.window.showErrorMessage('Migrate: ' + (e as Error).message)
           return undefined

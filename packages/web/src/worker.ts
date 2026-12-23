@@ -4,6 +4,7 @@ import {
   importSource,
   infer,
   needsPrefix,
+  numberNote,
   numberRisk,
   parse,
   prepare,
@@ -96,15 +97,19 @@ export type View = Omit<PageRequest, 'action'> & {
   cellCount: number
   changes: number
   prefixes: number
+  numberWarning?: string
 }
 // The page sends a source once. Later jobs reuse its text and its parsed rows.
 let source = ''
-let parsed: { key: string; data: Dataset } | undefined
+let parsed: { key: string; data: Dataset; numberWarning?: string } | undefined
 function dataset(format: Format, delimiter: string) {
   const key = format === 'csv' ? format + delimiter : format
   if (parsed?.key !== key) {
     parsed = undefined
-    parsed = { key, data: parse(source, format, delimiter) }
+    const data = parse(source, format, delimiter)
+    // Only the source still has the original decimals. Cache the note across mapping changes.
+    const note = format === 'json' ? numberNote(source) : undefined
+    parsed = { key, data, numberWarning: note && note.count + ' ' + note.example }
   }
   return parsed.data
 }
@@ -161,6 +166,7 @@ function digitExamples(m: Mapping) {
 async function preview(id: number, check: Evaluator, m: Mapping, focusField?: number): Promise<Result> {
   newest = id
   last = undefined
+  const numberWarning = parsed?.numberWarning
   const round = check.mode === 'round-trip',
     failed: number[] = [],
     changed: number[] = [],
@@ -233,6 +239,7 @@ async function preview(id: number, check: Evaluator, m: Mapping, focusField?: nu
       preserved,
       cellCount,
       prefixes,
+      numberWarning,
     },
   }
   const focus = round && last.view.fields.find((f) => f.field === focusField)

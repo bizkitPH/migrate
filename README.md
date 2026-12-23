@@ -41,12 +41,12 @@ A short script converts most files. Then one of these goes through without an er
 |                   |                                                                                                                                                             |
 | ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Browser**       | Open the [live version](https://bizkitph.github.io/migrate/). It keeps working offline after the first visit, also on a phone.                              |
-| **One HTML file** | Download `migrate-1.5.1.html` from the [latest release](https://github.com/bizkitPH/migrate/releases/latest) and double-click it. No install and no server. |
-| **VS Code**       | Download the `.vsix`, then run `code --install-extension migrate-1.5.1.vsix`.                                                                               |
+| **One HTML file** | Download `migrate-1.5.2.html` from the [latest release](https://github.com/bizkitPH/migrate/releases/latest) and double-click it. No install and no server. |
+| **VS Code**       | Download the `.vsix`, then run `code --install-extension migrate-1.5.2.vsix`.                                                                               |
 | **Command line**  | With Node 24, run the command below.                                                                                                                        |
 
 ```sh
-npm install --global https://github.com/bizkitPH/migrate/releases/download/v1.5.1/migrate-1.5.1-cli.tgz
+npm install --global https://github.com/bizkitPH/migrate/releases/download/v1.5.2/migrate-1.5.2-cli.tgz
 ```
 
 ## From the terminal
@@ -89,10 +89,10 @@ Run the same cases in GitHub Actions so a later change cannot bring the problem 
 ```yaml
 jobs:
   product-codes:
-    uses: bizkitPH/migrate/.github/workflows/replay.yml@v1.5.1
+    uses: bizkitPH/migrate/.github/workflows/replay.yml@v1.5.2
     with:
       tool_repository: bizkitPH/migrate
-      tool_ref: v1.5.1
+      tool_ref: v1.5.2
       mapping: data/products.mapping.json
       cases: data/regressions
 ```
@@ -114,6 +114,15 @@ Then open <http://127.0.0.1:4173/>. You need Node 24. The browser app, VS Code e
 Found a bug? [Open an issue](https://github.com/bizkitPH/migrate/issues/new/choose) with a small, made-up file that reproduces it.
 
 To contribute code, [fork Migrate](https://github.com/bizkitPH/migrate/fork), create a branch in your fork, and open a pull request against `main`. Run `npm run verify` first. It checks the code and builds every release file.
+
+To test decimal formatting in the packaged HTML and the converters it exports, run these commands after `npm run verify`.
+
+```sh
+npx playwright install chromium firefox webkit
+npx playwright test tests/number-format.spec.mjs --browser=all --workers=1 --output=.tmp/browser-results
+```
+
+To test the web ZIP, extract it, run its `node serve.mjs`, and set `MIGRATE_TEST_PORT` to the local port before running the same tests. The tests execute the exported converter, so use your own local build.
 
 To report a security problem, use [private reporting](https://github.com/bizkitPH/migrate/security/advisories/new).
 
