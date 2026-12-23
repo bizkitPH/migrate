@@ -268,7 +268,11 @@ export function numberNote(source: string) {
   let total = 0,
     first = ''
   jsonDraft(source.replace(/^\uFEFF/, ''), (kind, _line, _field, before) => {
-    if (kind === 'notation' && !total++) first = before
+    // Long numbers have their own repair group, even when parsing also changes their format.
+    if (kind === 'notation' || (kind === 'long' && String(Number(before)) !== before)) {
+      if (total === 0) first = before
+      total++
+    }
     return false
   })
   if (!total) return undefined

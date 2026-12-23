@@ -1,6 +1,6 @@
 {
   "name": "@migrate/web",
-  "version": "1.5.0",
+  "version": "1.5.1",
   "private": true,
   "author": "John Syte Tiopes",
   "license": "MIT",
@@ -15,7 +15,7 @@
   },
   "type": "module",
   "dependencies": {
-    "@migrate/core": "1.5.0",
+    "@migrate/core": "1.5.1",
     "react": "^19.2.3",
     "react-dom": "^19.2.3",
     "lucide-react": "^0.562.0",

@@ -38,7 +38,7 @@ import {
   summary,
 } from '../../core/src/index.ts'
 
-const version = '1.5.0'
+const version = '1.5.1'
 const usage = `Migrate ${version} · ${developedBy}
 Export a mapping from the browser, then run one of these commands.
 
@@ -249,7 +249,7 @@ async function main() {
     console.error(
       (v.annotations ? '::warning::' : 'Note: ') +
         (v.quiet ? note.count : note.count + ' ' + note.example) +
-        ' To keep them, run migrate repair FILE --out COPY and use the copy.',
+        ' To keep the format, run migrate repair FILE --out COPY. Use the copy and map the affected fields as text in both directions.',
     )
   // Keep one cell more than the summary shows, so it can say that there are others.
   const r = rows

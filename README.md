@@ -41,12 +41,12 @@ A short script converts most files. Then one of these goes through without an er
 |                   |                                                                                                                                                             |
 | ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Browser**       | Open the [live version](https://bizkitph.github.io/migrate/). It keeps working offline after the first visit, also on a phone.                              |
-| **One HTML file** | Download `migrate-1.5.0.html` from the [latest release](https://github.com/bizkitPH/migrate/releases/latest) and double-click it. No install and no server. |
-| **VS Code**       | Download the `.vsix`, then run `code --install-extension migrate-1.5.0.vsix`.                                                                               |
+| **One HTML file** | Download `migrate-1.5.1.html` from the [latest release](https://github.com/bizkitPH/migrate/releases/latest) and double-click it. No install and no server. |
+| **VS Code**       | Download the `.vsix`, then run `code --install-extension migrate-1.5.1.vsix`.                                                                               |
 | **Command line**  | With Node 24, run the command below.                                                                                                                        |
 
 ```sh
-npm install --global https://github.com/bizkitPH/migrate/releases/download/v1.5.0/migrate-1.5.0-cli.tgz
+npm install --global https://github.com/bizkitPH/migrate/releases/download/v1.5.1/migrate-1.5.1-cli.tgz
 ```
 
 ## From the terminal
@@ -89,10 +89,10 @@ Run the same cases in GitHub Actions so a later change cannot bring the problem 
 ```yaml
 jobs:
   product-codes:
-    uses: bizkitPH/migrate/.github/workflows/replay.yml@v1.5.0
+    uses: bizkitPH/migrate/.github/workflows/replay.yml@v1.5.1
     with:
       tool_repository: bizkitPH/migrate
-      tool_ref: v1.5.0
+      tool_ref: v1.5.1
       mapping: data/products.mapping.json
       cases: data/regressions
 ```

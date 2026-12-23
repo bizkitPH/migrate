@@ -85,7 +85,7 @@ export function activate(context: vscode.ExtensionContext) {
       ...(note
         ? [
             note.count + ' ' + note.example,
-            'To keep them, run Migrate: Inspect and Repair on the data file and use the copy.',
+            'To keep the format, run Migrate: Inspect and Repair. Use the copy and map the affected fields as Text in both directions.',
           ]
         : []),
       '',
